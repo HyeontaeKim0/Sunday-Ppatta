@@ -13,6 +13,7 @@ import PostImagePicker from "@/components/board/PostImagePicker";
 import PostImageGallery from "@/components/board/PostImageGallery";
 import { useAuthGate } from "@/components/board/useAuthGate";
 import formatDate from "@/lib/utils/formatDate";
+import ShareButton from "@/components/share/ShareButton";
 
 interface BoardDetailClientProps {
   post: BoardPostDetail;
@@ -273,7 +274,7 @@ export default function BoardDetailClient({
           <PostImageGallery images={post.images ?? []} />
         </div>
       )}
-      <div className="flex items-center justify-center">
+      <div className="flex items-center justify-center gap-2">
         <ToggleButton
           isSelected={isLiked}
           onPress={handleToggleLike}
@@ -293,6 +294,7 @@ export default function BoardDetailClient({
           </svg>
           {likeCount}
         </ToggleButton>
+        <ShareButton title={post.title} />
       </div>
       {/* 작성자 버튼 */}
       {isAuthor && (
