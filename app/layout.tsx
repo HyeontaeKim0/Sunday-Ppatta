@@ -97,7 +97,7 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${headingFont.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col pb-[calc(4rem+max(env(safe-area-inset-bottom),0.75rem))] md:pb-0">
-        <AuthSessionProvider>
+        <AuthSessionProvider session={session}>
           <QueryProvider>
             <NavBar />
             {children}
