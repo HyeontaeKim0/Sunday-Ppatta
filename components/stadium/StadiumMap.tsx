@@ -19,7 +19,11 @@ type KakaoMaps = {
     Places: new () => {
       keywordSearch: (
         keyword: string,
-        callback: (data: KakaoPlace[], status: string) => void,
+        callback: (
+          data: KakaoPlace[],
+          status: string,
+          pagination: KakaoPagination,
+        ) => void,
         options?: Record<string, unknown>,
       ) => void;
     };
@@ -27,6 +31,7 @@ type KakaoMaps = {
     SortBy: { DISTANCE: string };
   };
 };
+type KakaoPagination = { hasNextPage: boolean; nextPage: () => void };
 type KakaoPlace = {
   id: string;
   place_name: string;
@@ -100,27 +105,33 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
           const map = new maps.Map(mapEl.current, { center, level: 4 });
           new maps.Marker({ map, position: center, title: stadiumName });
 
+          const bounds = new maps.LatLngBounds();
+          bounds.extend(center);
+          const found: KakaoPlace[] = [];
+          panTo.current = (place) =>
+            map.panTo(new maps.LatLng(Number(place.y), Number(place.x)));
+
+          // 검색은 한 번에 15곳까지라 다음 페이지를 이어 받는다(카카오 상한 3페이지, 45곳).
+          // nextPage()를 부르면 같은 콜백이 다음 결과로 다시 불린다.
           search.keywordSearch(
             "맛집",
-            (data, foodStatus) => {
+            (data, foodStatus, pagination) => {
               if (cancelled || foodStatus !== maps.services.Status.OK) return;
-              const bounds = new maps.LatLngBounds();
-              bounds.extend(center);
               for (const place of data) {
                 const position = new maps.LatLng(Number(place.y), Number(place.x));
                 bounds.extend(position);
                 new maps.Marker({ map, position, title: place.place_name });
               }
+              found.push(...data);
               map.setBounds(bounds);
-              panTo.current = (place) =>
-                map.panTo(new maps.LatLng(Number(place.y), Number(place.x)));
-              setPlaces(data);
+              setPlaces([...found]);
+              if (pagination.hasNextPage) pagination.nextPage();
             },
             {
               location: center,
               radius: 1000,
               sort: maps.services.SortBy.DISTANCE,
-              size: 10,
+              size: 15,
             },
           );
         });
@@ -142,7 +153,7 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
         aria-label={`${stadiumName} 주변 지도`}
       />
       {places.length > 0 && (
-        <ul className="flex flex-col divide-y divide-[#e5e5e5] rounded-sm border border-[#e5e5e5]">
+        <ul className="flex max-h-96 flex-col overflow-y-auto divide-y divide-[#e5e5e5] rounded-sm border border-[#e5e5e5]">
           {places.map((place) => (
             <li key={place.id}>
               <button
