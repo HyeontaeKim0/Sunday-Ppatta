@@ -23,7 +23,7 @@ async function toDataUrl(path: string): Promise<string> {
 }
 
 export function loadLogo() {
-  return toDataUrl("assets/logo/SundayPpatta.png");
+  return toDataUrl("assets/logo/Ppatta.png");
 }
 
 /** 캐릭터는 next/og가 webp를 읽지 못해 assets/og의 PNG(240×280)를 쓴다. */

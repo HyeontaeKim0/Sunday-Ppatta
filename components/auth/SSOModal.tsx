@@ -1,11 +1,11 @@
 "use client";
 
+import Logo from "@/assets/logo/Ppatta.png";
+import Image from "next/image";
 import { Modal, useOverlayState } from "@heroui/react";
 import type { UseOverlayStateReturn } from "@heroui/react";
 import { signIn } from "next-auth/react";
-import Image from "next/image";
 
-import Logo from "@/assets/logo/SundayPpatta.png";
 
 export { useOverlayState };
 export type { UseOverlayStateReturn };
@@ -31,14 +31,14 @@ export default function SSOModal({ state }: SSOModalProps) {
             </Modal.Header>
 
             <Modal.Body className="flex flex-col items-center gap-6 pb-4">
-              <Image src={Logo} alt="SUNDAY PPATTA" width={180} />
+              <Image src={Logo} alt="PPATTA" width={120} />
 
               <div className="flex flex-col items-center gap-1 text-center">
                 <Modal.Heading className="text-lg font-bold text-[#111111]">
                   로그인이 필요해요
                 </Modal.Heading>
                 <p className="text-sm text-[#737373]">
-                  SUNDAY PPATTA를 이용하려면 먼저 로그인해 주세요.
+                  PPATTA를 이용하려면 먼저 로그인해 주세요.
                 </p>
               </div>
 

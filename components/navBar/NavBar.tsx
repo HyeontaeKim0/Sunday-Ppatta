@@ -9,8 +9,9 @@ import SearchInput from "./component/searchInput/SearchInput";
 import SSOModal, { useOverlayState } from "@/components/auth/SSOModal";
 import { navItems } from "./navItems";
 
-import Logo from "@/assets/logo/SundayPpatta.png";
+import Logo from "@/assets/logo/Ppatta.png";
 import Image from "next/image";
+
 
 export default function NavBar() {
   const pathname = usePathname();
@@ -23,7 +24,7 @@ export default function NavBar() {
         <div className="flex items-center justify-between w-full">
           <div className="flex items-center gap-4 md:gap-6">
             <Link href="/home" className="flex items-center">
-              <Image src={Logo} alt="SUNDAY PPATTA" width={92} priority />
+              <Image src={Logo} alt="PPATTA" width={38} priority />
             </Link>
             <nav className="hidden md:flex items-center gap-5">
               {navItems.map((item) => {

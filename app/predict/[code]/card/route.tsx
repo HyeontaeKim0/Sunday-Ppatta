@@ -144,7 +144,7 @@ export async function GET(
             justifyContent: "space-between",
           }}
         >
-          <img src={logo} width={170} height={85} alt="" />
+          <img src={logo} width={80} height={100} alt="" />
           <div style={{ display: "flex", fontSize: 30, color: "#525252" }}>
             sundayppatta.vercel.app/predict
           </div>

@@ -8,6 +8,7 @@ import { QueryProvider } from "@/components/providers/query-provider";
 import { cookies } from "next/headers";
 import { auth } from "@/auth";
 import { findTeam, TEAM_COOKIE } from "@/lib/utils/teams";
+import { SPLASH_SCREENS } from "@/lib/splash";
 import { getSiteUrl } from "@/lib/utils/siteUrl";
 import "./globals.css";
 
@@ -34,22 +35,30 @@ const headingFont = Black_Han_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "SUNDAY PPATTA",
-    template: "%s - SUNDAY PPATTA",
+    default: "PPATTA",
+    template: "%s - PPATTA",
   },
   description: SITE_DESCRIPTION,
   // 아이폰 홈 화면에 추가할 때 아이콘 밑에 붙는 이름
-  appleWebApp: { title: "PPATTA" },
+  appleWebApp: {
+    title: "PPATTA",
+    startupImage: SPLASH_SCREENS.map(({ size, media }) => ({
+      url: `/splash/${size}`,
+      media,
+    })),
+  },
+  // Next는 mobile-web-app-capable만 넣는다. 아이폰 첫 화면 그림에는 아래 값이 필요하다.
+  other: { "apple-mobile-web-app-capable": "yes" },
   openGraph: {
     type: "website",
     locale: "ko_KR",
-    siteName: "SUNDAY PPATTA",
-    title: "SUNDAY PPATTA",
+    siteName: "PPATTA",
+    title: "PPATTA",
     description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "SUNDAY PPATTA",
+    title: "PPATTA",
     description: SITE_DESCRIPTION,
   },
   robots: {

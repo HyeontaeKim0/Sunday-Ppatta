@@ -18,7 +18,7 @@ export default async function AdminLayout({
       <aside className="hidden md:flex w-56 flex-col border-r border-neutral-200 bg-white px-4 py-6 shrink-0">
         <div className="mb-8">
           <span className="text-xs font-semibold uppercase tracking-widest text-[#000000]">
-            SUNDAY PPATTA Admin
+            PPATTA Admin
           </span>
         </div>
         <nav className="flex flex-col gap-1 text-sm font-medium">

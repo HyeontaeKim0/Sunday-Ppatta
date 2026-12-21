@@ -59,7 +59,7 @@ export async function GET(
             : title}
         </div>
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
-          <img src={logo} width={360} height={180} alt="" />
+          <img src={logo} width={128} height={160} alt="" />
         </div>
       </div>
     ),
