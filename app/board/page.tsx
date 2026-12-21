@@ -85,7 +85,8 @@ export default async function BoardPage({
         </div>
 
         {/* 메인 콘텐츠 */}
-        <div className="flex flex-col gap-3 flex-1 font-sans px-4 py-5 md:py-10 md:px-6">
+        {/* min-w-0: 없으면 가로로 넘기는 카테고리 칩 너비만큼 본문이 넓어져 카드가 잘린다. */}
+        <div className="flex min-w-0 flex-col gap-3 flex-1 font-sans px-4 py-5 md:py-10 md:px-6">
           {/* 모바일 카테고리 필터 + 글쓰기 버튼 */}
           <div className="flex items-center gap-2 md:hidden">
             <div className="flex-1 overflow-hidden">
