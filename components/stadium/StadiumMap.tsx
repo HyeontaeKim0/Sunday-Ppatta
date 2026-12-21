@@ -49,6 +49,7 @@ declare global {
 }
 
 const SDK_ID = "kakao-map-sdk";
+const PREVIEW_COUNT = 5;
 
 function loadSdk(key: string): Promise<KakaoMaps> {
   return new Promise((resolve, reject) => {
@@ -83,6 +84,7 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
   const [places, setPlaces] = useState<KakaoPlace[]>([]);
   const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState("");
+  const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
     if (!key || !mapEl.current) return;
@@ -149,12 +151,12 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
     <div className="flex flex-col gap-3">
       <div
         ref={mapEl}
-        className="h-64 w-full rounded-sm border border-[#d4d4d4] bg-[#f5f5f5]"
+        className="h-64 w-full rounded-xl border border-[#d4d4d4] bg-[#f5f5f5]"
         aria-label={`${stadiumName} 주변 지도`}
       />
       {places.length > 0 && (
-        <ul className="flex max-h-96 flex-col overflow-y-auto divide-y divide-[#e5e5e5] rounded-sm border border-[#e5e5e5]">
-          {places.map((place) => (
+        <ul className="flex flex-col divide-y divide-[#e5e5e5] overflow-hidden rounded-xl border border-[#e5e5e5] bg-white">
+          {(expanded ? places : places.slice(0, PREVIEW_COUNT)).map((place) => (
             <li key={place.id}>
               <button
                 type="button"
@@ -188,6 +190,16 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
             </li>
           ))}
         </ul>
+      )}
+      {places.length > PREVIEW_COUNT && (
+        <button
+          type="button"
+          onClick={() => setExpanded((value) => !value)}
+          aria-expanded={expanded}
+          className="w-full rounded-xl border border-[#d4d4d4] bg-white py-2.5 text-sm font-semibold text-[#333333]"
+        >
+          {expanded ? "접기" : `맛집 ${places.length - PREVIEW_COUNT}곳 더보기`}
+        </button>
       )}
     </div>
   );

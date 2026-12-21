@@ -5,18 +5,21 @@
   --background: #ffffff;
   --foreground: #171717;
 
-  /* 임시 흑백 테마. HeroUI와 Tailwind의 rounded-* 는 모두 --radius 에서 계산된다. */
-  --radius: 0.125rem;
-  --field-radius: 0.125rem;
-  --accent: #000000;
+  /* HeroUI와 Tailwind의 rounded-* 는 모두 --radius 에서 계산된다. */
+  --radius: 0.75rem;
+  --field-radius: 0.75rem;
+  /* --team 은 layout.tsx 가 응원팀 색으로 넣는다. 팀을 고르기 전에는 검정·회색. */
+  --accent: var(--team, #111111);
   --accent-foreground: #ffffff;
-  --focus: #000000;
+  --focus: var(--team, #111111);
+  /* 화면 바탕. 흰 카드가 떠 보이도록 팀 색을 아주 옅게 섞는다. */
+  --page: color-mix(in srgb, var(--team, #6b7280) 7%, white);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-signature: #000000;
+  --color-signature: var(--team, #111111);
   --color-text-signature: #333333;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -24,7 +27,7 @@
 }
 
 body {
-  background: var(--background);
+  background: var(--page);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }

@@ -151,7 +151,7 @@ export default function MyProfile({ session }: { session: Session }) {
                 </Button>
               </div>
               <Button
-                className="flex-1 bg-[#111111] text-white"
+                className="flex-1 bg-signature text-white"
                 onPress={handleSignOut}
               >
                 로그아웃

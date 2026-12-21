@@ -55,7 +55,7 @@ function ReplyForm({
   };
 
   return (
-    <div className="mt-2 flex flex-col gap-2 bg-[#f5f5f5] rounded-xl border border-[#e5e5e5] p-3">
+    <div className="mt-2 flex flex-col gap-2 bg-[#f5f5f5] rounded-lg border border-[#e5e5e5] p-3">
       <textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
@@ -77,7 +77,7 @@ function ReplyForm({
           <button
             onClick={handleSubmit}
             disabled={!content.trim() || isSubmitting}
-            className="px-3 py-1 rounded-lg text-xs font-semibold bg-[#111111] text-white hover:bg-[#333333] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-3 py-1 rounded-lg text-xs font-semibold bg-signature text-white hover:brightness-90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {isSubmitting ? "등록 중..." : "등록"}
           </button>
@@ -423,7 +423,7 @@ export default function CommentSection({
   return (
     <section className="flex flex-col gap-4">
       {/* 댓글 헤더 */}
-      <div className="flex items-center gap-2 border-t border-neutral-200 pt-6">
+      <div className="flex items-center gap-2">
         <svg
           width="16"
           height="16"
@@ -441,7 +441,7 @@ export default function CommentSection({
 
       {/* 루트 댓글 입력 */}
       {currentUserId && hasTeam ? (
-        <div className="flex flex-col gap-2 bg-[#fafafa] rounded-xl border border-[#e5e5e5] p-4">
+        <div className="flex flex-col gap-2 bg-[#fafafa] rounded-lg border border-[#e5e5e5] p-4">
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
@@ -455,14 +455,14 @@ export default function CommentSection({
             <button
               onClick={handleSubmitRoot}
               disabled={!content.trim() || isSubmitting}
-              className="px-5 py-1.5 rounded-lg text-sm font-semibold bg-[#111111] text-white hover:bg-[#333333] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-5 py-1.5 rounded-lg text-sm font-semibold bg-signature text-white hover:brightness-90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isSubmitting ? "등록 중..." : "댓글 등록"}
             </button>
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-3 py-5 bg-[#fafafa] rounded-xl border border-[#e5e5e5]">
+        <div className="flex flex-col items-center gap-3 py-5 bg-[#fafafa] rounded-lg border border-[#e5e5e5]">
           <p className="text-sm text-[#737373]">
             {currentUserId
               ? "댓글을 쓰려면 응원팀을 먼저 골라주세요."
@@ -470,7 +470,7 @@ export default function CommentSection({
           </p>
           <button
             onClick={ensure}
-            className="cursor-pointer px-5 py-1.5 rounded-lg text-sm font-semibold bg-[#111111] text-white hover:bg-[#333333] transition-colors"
+            className="cursor-pointer px-5 py-1.5 rounded-lg text-sm font-semibold bg-signature text-white hover:brightness-90 transition-colors"
           >
             {currentUserId ? "응원팀 고르기" : "시작하기"}
           </button>

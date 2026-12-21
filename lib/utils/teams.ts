@@ -104,3 +104,11 @@ export function findTeam(code: string | null | undefined) {
 }
 
 export type TeamCode = (typeof TEAMS)[number]["code"];
+
+/**
+ * 카드 왼쪽의 두 줄 띠. box-shadow는 둥근 모서리를 따라 말려 올라가므로
+ * 배경 그라데이션으로 그려 띠가 곧게 서고 모서리에서 잘리게 한다.
+ */
+export function teamStripes(first: string, second: string): string {
+  return `linear-gradient(to right, ${first} 0 4px, ${second} 4px 8px, transparent 8px)`;
+}

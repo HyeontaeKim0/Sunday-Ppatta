@@ -7,7 +7,7 @@ import {
   getStadiumTeams,
   STADIUMS,
 } from "@/lib/utils/stadiums";
-import { findTeam, TEAM_COOKIE } from "@/lib/utils/teams";
+import { findTeam, TEAM_COOKIE, teamStripes } from "@/lib/utils/teams";
 
 export const metadata: Metadata = {
   title: "구장",
@@ -27,7 +27,7 @@ export default async function StadiumListPage() {
   );
 
   return (
-    <div className="flex flex-1 bg-[#ffffff] font-sans w-full">
+    <div className="flex flex-1 font-sans w-full">
       <div className="flex flex-col gap-4 w-full max-w-3xl mx-auto px-4 py-5 md:py-10 md:px-6">
         <div className="flex flex-col gap-1">
           <h1 className="text-xl md:text-2xl text-text-signature font-title font-normal">
@@ -38,16 +38,25 @@ export default async function StadiumListPage() {
           </p>
         </div>
         <ul className="flex flex-col gap-2">
-          {stadiums.map((stadium) => (
+          {stadiums.map((stadium) => {
+            const teams = getStadiumTeams(stadium);
+            // 캘린더의 D-day 카드와 같은 두 줄 띠. 잠실은 두 팀의 색을 하나씩 쓴다.
+            const [first, second] =
+              teams.length > 1
+                ? [teams[0].color, teams[1].color]
+                : [teams[0].color, teams[0].color2];
+
+            return (
             <li key={stadium.id}>
               <Link
                 href={`/stadium/${stadium.id}`}
-                className="flex items-center justify-between gap-3 rounded-lg border border-[#e5e5e5] px-4 py-4 hover:border-signature"
+                style={{ backgroundImage: teamStripes(first, second) }}
+                className="flex items-center justify-between gap-3 rounded-xl border border-[#e5e5e5] bg-white py-4 pl-6 pr-4 hover:border-signature"
               >
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="text-base font-bold">{stadium.name}</span>
                   <span className="truncate text-xs text-[#737373]">
-                    {getStadiumTeams(stadium)
+                    {teams
                       .map((t) => t.name)
                       .join(" · ")}
                   </span>
@@ -59,7 +68,8 @@ export default async function StadiumListPage() {
                 )}
               </Link>
             </li>
-          ))}
+            );
+          })}
         </ul>
       </div>
     </div>

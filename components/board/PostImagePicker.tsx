@@ -135,7 +135,7 @@ export default function PostImagePicker({
         {images.map((image, index) => (
           <div
             key={image}
-            className="relative w-24 h-24 rounded-xl overflow-hidden border border-[#e5e5e5] bg-[#f5f5f5]"
+            className="relative w-24 h-24 rounded-lg overflow-hidden border border-[#e5e5e5] bg-[#f5f5f5]"
           >
             <Image
               src={getOptimizedCloudinaryUrl(image, { width: 200 })}
@@ -160,7 +160,7 @@ export default function PostImagePicker({
         {uploadingImages.map((item) => (
           <div
             key={item.id}
-            className="relative w-24 h-24 rounded-xl overflow-hidden border border-[#e5e5e5] bg-[#f5f5f5]"
+            className="relative w-24 h-24 rounded-lg overflow-hidden border border-[#e5e5e5] bg-[#f5f5f5]"
           >
             <Image
               src={item.previewUrl}
@@ -180,7 +180,7 @@ export default function PostImagePicker({
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={uploadingImages.length > 0}
-            className="w-24 h-24 rounded-xl border border-dashed border-[#d4d4d4] bg-[#ffffff] text-[#737373] hover:border-signature hover:text-signature transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-24 h-24 rounded-lg border border-dashed border-[#d4d4d4] bg-[#ffffff] text-[#737373] hover:border-signature hover:text-signature transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <div className="flex flex-col items-center justify-center gap-1 h-full text-xs font-semibold">
               <span className="text-2xl leading-none">+</span>

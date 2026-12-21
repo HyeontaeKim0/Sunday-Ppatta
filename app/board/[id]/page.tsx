@@ -89,7 +89,7 @@ export default async function BoardDetailPage({
   const publicPost = presentBoardPost(rawPost, currentUserId);
 
   return (
-    <div className="flex flex-1 bg-[#ffffff] font-sans w-full">
+    <div className="flex flex-1 font-sans w-full">
       <div className="flex flex-col w-full max-w-3xl mx-auto px-4 py-5 md:px-8 md:py-10 gap-4 md:gap-6">
         {/* 뒤로가기 */}
         <Link
@@ -118,7 +118,7 @@ export default async function BoardDetailPage({
         />
 
         {/* 댓글 섹션 */}
-        <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 px-4 py-5 md:px-8 md:py-6">
+        <div className="bg-white rounded-lg border border-[#e5e5e5] px-4 py-5 md:px-8 md:py-6">
           <CommentSection
             postId={post.id}
             comments={comments}

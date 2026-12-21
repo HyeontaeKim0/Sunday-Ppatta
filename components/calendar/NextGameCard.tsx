@@ -1,5 +1,5 @@
 import type { Game } from "@/lib/games/games";
-import { findTeam, type TeamCode } from "@/lib/utils/teams";
+import { findTeam, teamStripes, type TeamCode } from "@/lib/utils/teams";
 
 /** 아주 어두운 색(검정·남색)은 옅게 섞으면 모두 회색으로 보여서 더 진하게 섞는다. */
 function tintPercent(hex: string): number {
@@ -34,9 +34,9 @@ export default function NextGameCard({
       style={{
         backgroundColor: `color-mix(in srgb, ${mine.color} ${tintPercent(mine.color)}%, white)`,
         // 왼쪽 두 줄 띠: 메인 컬러 + 서브 컬러. 붉은 계열 팀도 짝지은 색으로 구분된다.
-        boxShadow: `inset 4px 0 0 ${mine.color}, inset 8px 0 0 ${mine.color2}`,
+        backgroundImage: teamStripes(mine.color, mine.color2),
       }}
-      className="flex items-center justify-between gap-4 rounded-sm py-4 pl-6 pr-4 text-[#111111]"
+      className="flex items-center justify-between gap-4 rounded-xl py-4 pl-6 pr-4 text-[#111111]"
     >
       <div className="flex shrink-0 items-baseline">
         {/* 이 글꼴은 숫자가 영문 대문자보다 작아 보여서, 숫자를 더 크게 둔다. */}

@@ -45,7 +45,7 @@ export default function SSOModal({ state }: SSOModalProps) {
               <button
                 type="button"
                 onClick={handleGoogleSignIn}
-                className="flex items-center gap-2 w-full justify-center rounded-sm bg-[#111111] px-6 py-3 text-sm font-semibold text-white hover:bg-[#333333] transition-colors cursor-pointer"
+                className="flex items-center gap-2 w-full justify-center rounded-sm bg-signature px-6 py-3 text-sm font-semibold text-white hover:brightness-90 transition-colors cursor-pointer"
               >
                 <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0">
                   <path

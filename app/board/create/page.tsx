@@ -78,10 +78,10 @@ function CreateBoardForm() {
   };
 
   return (
-    <div className="flex flex-1 bg-[#ffffff] font-sans w-full">
+    <div className="flex flex-1 font-sans w-full">
       <div className="flex flex-col w-full max-w-3xl mx-auto px-4 py-5 md:px-8 md:py-10 gap-6">
         {/* 카드 영역 */}
-        <div className="flex flex-col gap-5 bg-white rounded-2xl shadow-sm border border-neutral-200 px-4 py-5 md:px-8 md:py-8">
+        <div className="flex flex-col gap-5 bg-white rounded-lg shadow-sm border border-neutral-200 px-4 py-5 md:px-8 md:py-8">
           {/* 카테고리 */}
           <div className="flex flex-col gap-2">
             <label className="text-sm font-bold text-[#333333]">
@@ -118,7 +118,7 @@ function CreateBoardForm() {
               onChange={(e) => setTitle(e.target.value)}
               placeholder="제목을 입력해주세요"
               maxLength={100}
-              className="w-full border border-[#e5e5e5] rounded-xl px-4 py-3 text-sm text-[#111111] placeholder-[#a3a3a3] focus:outline-none focus:border-signature transition-colors"
+              className="w-full border border-[#e5e5e5] rounded-lg px-4 py-3 text-sm text-[#111111] placeholder-[#a3a3a3] focus:outline-none focus:border-signature transition-colors"
             />
             <div className="text-right text-xs text-[#737373]">
               {title.length}/100
@@ -139,7 +139,7 @@ function CreateBoardForm() {
               placeholder="내용을 입력해주세요"
               maxLength={3000}
               rows={12}
-              className="w-full border border-[#e5e5e5] rounded-xl px-4 py-3 text-sm text-[#111111] placeholder-[#a3a3a3] focus:outline-none focus:border-signature transition-colors resize-none leading-relaxed"
+              className="w-full border border-[#e5e5e5] rounded-lg px-4 py-3 text-sm text-[#111111] placeholder-[#a3a3a3] focus:outline-none focus:border-signature transition-colors resize-none leading-relaxed"
             />
             <div className="text-right text-xs text-[#737373]">
               {content.length}/3000
@@ -154,7 +154,7 @@ function CreateBoardForm() {
                 (최대 5개, Enter 또는 쉼표로 추가)
               </span>
             </label>
-            <div className="flex flex-wrap items-center gap-2 border border-[#e5e5e5] rounded-xl px-4 py-3 min-h-[48px] focus-within:border-signature transition-colors">
+            <div className="flex flex-wrap items-center gap-2 border border-[#e5e5e5] rounded-lg px-4 py-3 min-h-[48px] focus-within:border-signature transition-colors">
               {tags.map((tag) => (
                 <span
                   key={tag}
@@ -190,7 +190,7 @@ function CreateBoardForm() {
           <button
             type="button"
             onClick={() => router.back()}
-            className="flex-1 md:flex-none px-6 py-3 rounded-xl text-sm font-semibold text-[#555555] border border-[#e5e5e5] hover:bg-[#f5f5f5] transition-colors"
+            className="flex-1 md:flex-none px-6 py-3 rounded-lg text-sm font-semibold text-[#555555] border border-[#e5e5e5] hover:bg-[#f5f5f5] transition-colors"
           >
             취소
           </button>
@@ -198,9 +198,9 @@ function CreateBoardForm() {
             type="button"
             onClick={handleSubmit}
             disabled={!isValid}
-            className={`flex-1 md:flex-none px-6 py-3 rounded-xl text-sm font-semibold transition-colors ${
+            className={`flex-1 md:flex-none px-6 py-3 rounded-lg text-sm font-semibold transition-colors ${
               isValid
-                ? "bg-[#111111] text-white hover:bg-[#333333]"
+                ? "bg-signature text-white hover:brightness-90"
                 : "bg-[#a3a3a3] text-white cursor-not-allowed"
             }`}
           >

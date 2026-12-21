@@ -39,7 +39,7 @@ export default async function StadiumPage({
   const writeHref = `/board/create?category=food&tag=${encodeURIComponent(stadium.name)}`;
 
   return (
-    <div className="flex flex-1 bg-[#ffffff] font-sans w-full">
+    <div className="flex flex-1 font-sans w-full">
       <div className="flex flex-col gap-6 w-full max-w-3xl mx-auto px-4 py-5 md:py-10 md:px-6">
         <Link
           href="/stadium"
@@ -75,7 +75,7 @@ export default async function StadiumPage({
           </div>
           <CreatePostButton href={writeHref} label="+ 구장 먹거리 후기 쓰기" />
           {posts.length === 0 ? (
-            <div className="rounded-lg border border-[#e5e5e5] py-10 text-center text-sm text-[#737373]">
+            <div className="rounded-xl border border-[#e5e5e5] bg-white px-4 py-10 text-center text-sm text-[#737373]">
               아직 후기가 없어요. 어떤 음식을 어느 구역에서 팔았는지 첫 후기를
               남겨주세요.
             </div>

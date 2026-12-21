@@ -102,11 +102,15 @@ export default function GameCalendar({
         </span>
       </p>
 
-      <div className="grid grid-cols-7 gap-px bg-[#e5e5e5] border border-[#e5e5e5]">
+      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-xl bg-[#e5e5e5] border border-[#e5e5e5]">
         {WEEKDAYS.map((weekday) => (
           <div
             key={weekday}
-            className="bg-white py-2 text-center text-xs font-semibold text-[#737373]"
+            // 요일 줄은 팀 색을 옅게 깔아 달력의 머리를 구분한다.
+            style={{
+              backgroundColor: `color-mix(in srgb, ${mine.color} 12%, white)`,
+            }}
+            className="py-2 text-center text-xs font-semibold text-[#525252]"
           >
             {weekday}
           </div>
@@ -177,6 +181,10 @@ export default function GameCalendar({
             </button>
           );
         })}
+        {/* 마지막 주의 남는 칸. 비워 두면 격자선 색(회색)이 그대로 보인다. */}
+        {Array.from({ length: (7 - ((firstWeekday + days) % 7)) % 7 }, (_, i) => (
+          <div key={`trailing-${i}`} className="bg-white" />
+        ))}
       </div>
 
       {selectedGames.length > 0 ? (
@@ -188,7 +196,7 @@ export default function GameCalendar({
           return (
             <div
               key={game.id}
-              className="flex items-center justify-between gap-3 rounded-lg border border-[#e5e5e5] p-4"
+              className="flex items-center justify-between gap-3 rounded-xl border border-[#e5e5e5] bg-white p-4"
             >
               <div className="flex min-w-0 flex-col gap-3">
                 {game.series && (

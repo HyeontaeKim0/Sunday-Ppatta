@@ -17,7 +17,7 @@ export default function UserCommentsSection({
         </div>
       )}
       {comments.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-12 rounded-2xl bg-white border border-neutral-200 text-[#737373]">
+        <div className="flex flex-col items-center justify-center py-12 rounded-lg bg-white border border-neutral-200 text-[#737373]">
           <span className="text-3xl mb-3">💬</span>
           <p className="text-sm font-semibold">아직 작성한 댓글이 없어요</p>
           <Link
@@ -48,7 +48,7 @@ function CommentItem({ comment }: { comment: UserBoardComment }) {
   return (
     <Link
       href={`/board/${comment.post.id}`}
-      className="flex flex-col gap-2 rounded-2xl bg-white border border-neutral-200 shadow-sm px-5 py-4 hover:shadow-md transition-shadow"
+      className="flex flex-col gap-2 rounded-lg bg-white border border-neutral-200 shadow-sm px-5 py-4 hover:shadow-md transition-shadow"
     >
       <p className="text-sm text-[#111111] leading-relaxed line-clamp-2">
         {comment.content}

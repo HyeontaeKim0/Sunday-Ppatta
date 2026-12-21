@@ -25,7 +25,7 @@ export default async function HomePage() {
   );
 
   return (
-    <div className="flex flex-1 bg-[#ffffff] font-sans w-full">
+    <div className="flex flex-1 font-sans w-full">
       <div className="flex flex-col gap-3 w-full max-w-3xl mx-auto px-4 py-5 md:py-10 md:px-6">
         {team ? (
           <>

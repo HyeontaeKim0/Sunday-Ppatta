@@ -18,7 +18,7 @@ export default function UserPostsSection({
         </div>
       )}
       {posts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-12 rounded-2xl bg-white border border-neutral-200 text-[#737373]">
+        <div className="flex flex-col items-center justify-center py-12 rounded-lg bg-white border border-neutral-200 text-[#737373]">
           <span className="text-3xl mb-3">✍️</span>
           <p className="text-sm font-semibold">아직 작성한 글이 없어요</p>
           <Link

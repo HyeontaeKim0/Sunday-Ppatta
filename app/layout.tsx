@@ -5,6 +5,9 @@ import BottomNav from "@/components/navBar/BottomNav";
 
 import { AuthSessionProvider } from "@/components/auth/session-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
+import { cookies } from "next/headers";
+import { auth } from "@/auth";
+import { findTeam, TEAM_COOKIE } from "@/lib/utils/teams";
 import { getSiteUrl } from "@/lib/utils/siteUrl";
 import "./globals.css";
 
@@ -69,12 +72,18 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await auth();
+  const team = findTeam(
+    session?.user?.team ?? (await cookies()).get(TEAM_COOKIE)?.value,
+  );
+
   return (
     <html
       lang="ko"
+      style={team ? ({ "--team": team.color } as React.CSSProperties) : undefined}
       className={`${geistSans.variable} ${geistMono.variable} ${headingFont.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-[#ffffff] pb-16 md:pb-0">
+      <body className="flex min-h-full flex-col pb-16 md:pb-0">
         <AuthSessionProvider>
           <QueryProvider>
             <NavBar />

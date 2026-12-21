@@ -19,7 +19,7 @@ export default function BoardCard({
   });
 
   return (
-    <div className="flex flex-col w-full rounded-2xl bg-white overflow-hidden shadow-sm border border-neutral-200 px-6 py-5 gap-3 cursor-pointer hover:shadow-md transition-shadow">
+    <div className="flex flex-col w-full rounded-lg bg-white overflow-hidden border border-[#e5e5e5] px-4 py-4 md:px-6 md:py-5 gap-3 cursor-pointer hover:border-signature transition-colors">
       {/* 상단: 카테고리 + 제목 */}
       <div className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold text-signature bg-signature/15 rounded-sm px-3 py-1 w-fit">

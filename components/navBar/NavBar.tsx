@@ -19,11 +19,11 @@ export default function NavBar() {
 
   return (
     <>
-      <div className="flex items-center px-5   bg-white border-b border-[#e5e5e5] sticky top-0 z-40">
-        <div className="flex items-center justify-between w-full mt-3">
+      <div className="flex h-14 items-center px-4 md:px-5 bg-white border-b border-[#e5e5e5] sticky top-0 z-40">
+        <div className="flex items-center justify-between w-full">
           <div className="flex items-center gap-4 md:gap-6">
-            <Link href="/home" className="">
-              <Image src={Logo} alt="SUNDAY PPATTA" width={96} priority />
+            <Link href="/home" className="flex items-center">
+              <Image src={Logo} alt="SUNDAY PPATTA" width={92} priority />
             </Link>
             <nav className="hidden md:flex items-center gap-5">
               {navItems.map((item) => {
@@ -58,7 +58,7 @@ export default function NavBar() {
             ) : (
               <button
                 onClick={loginModalState.open}
-                className="rounded-sm bg-[#111111] px-4 py-1.5 md:px-5 md:py-2 text-sm font-semibold text-white hover:bg-[#333333] transition-colors cursor-pointer"
+                className="rounded-full bg-signature px-4 py-1.5 md:px-5 md:py-2 text-sm font-semibold text-white hover:brightness-90 transition-colors cursor-pointer"
               >
                 시작하기
               </button>

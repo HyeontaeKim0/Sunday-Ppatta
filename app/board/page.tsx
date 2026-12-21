@@ -70,7 +70,7 @@ export default async function BoardPage({
     .map(([tag]) => tag);
 
   return (
-    <div className="flex flex-1 bg-[#ffffff] font-sans w-full">
+    <div className="flex flex-1 font-sans w-full">
       {/* 모바일: 단일 컬럼 / 데스크탑: 사이드바 + 콘텐츠 */}
       <div className="flex w-full max-w-6xl mx-auto">
         {/* 데스크탑 사이드바 */}

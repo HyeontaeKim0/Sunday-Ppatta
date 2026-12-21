@@ -19,7 +19,7 @@ export default function PostImageGallery({ images }: PostImageGalleryProps) {
       {images.map((image, index) => (
         <div
           key={image}
-          className="relative w-full overflow-hidden rounded-xl border border-[#e5e5e5] bg-[#f5f5f5] aspect-[4/3]"
+          className="relative w-full overflow-hidden rounded-lg border border-[#e5e5e5] bg-[#f5f5f5] aspect-[4/3]"
         >
           <Image
             src={getOptimizedCloudinaryUrl(image, { width: 900 })}

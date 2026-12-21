@@ -41,7 +41,7 @@ export default function BoardSideFilters({
             params.delete("category");
             router.replace(pathname + (params.toString() ? `?${params.toString()}` : ""), { scroll: false });
           }}
-          className={`shrink-0 px-3 py-1.5 rounded-sm text-xs font-semibold border transition-colors ${
+          className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
             !activeCategory
               ? "bg-signature text-white border-signature"
               : "bg-white text-[#555555] border-[#e5e5e5]"
@@ -55,7 +55,7 @@ export default function BoardSideFilters({
             <button
               key={category}
               onClick={() => handleCategoryClick(category)}
-              className={`shrink-0 px-3 py-1.5 rounded-sm text-xs font-semibold border transition-colors ${
+              className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                 isActive
                   ? "bg-signature text-white border-signature"
                   : "bg-white text-[#555555] border-[#e5e5e5]"
@@ -74,7 +74,7 @@ export default function BoardSideFilters({
   return (
     <div>
       {/* 카테고리 필터 */}
-      <div className="flex flex-col gap-2 mt-5 rounded-xl p-4">
+      <div className="flex flex-col gap-2 mt-5 rounded-lg p-4">
         <span className="text-sm text-[#333333] font-bold">카테고리</span>
         {Object.entries(categories).map(([category, count]) => {
           const isActive = activeCategory === category;
@@ -107,7 +107,7 @@ export default function BoardSideFilters({
 
       {/* 인기 태그 */}
       {popularTags.length > 0 && (
-        <div className="flex flex-col gap-2 mt-10 bg-[#f5f5f5] rounded-xl p-4 border border-[#e5e5e5]">
+        <div className="flex flex-col gap-2 mt-10 bg-[#f5f5f5] rounded-lg p-4 border border-[#e5e5e5]">
           <span className="text-sm text-[#333333] font-bold">인기 태그</span>
           <div className="flex flex-wrap gap-2 mt-2">
             {popularTags.map((tag) => (

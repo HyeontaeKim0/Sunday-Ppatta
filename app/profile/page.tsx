@@ -19,7 +19,7 @@ export default async function ProfilePage() {
   ]);
 
   return (
-    <div className="flex flex-1 bg-[#ffffff] font-sans w-full">
+    <div className="flex flex-1 font-sans w-full">
       <div className="flex flex-col gap-8 w-full max-w-3xl mx-auto px-4 py-5 md:py-12 md:px-6">
         <div className="flex flex-col gap-1">
           <h1 className="text-xl md:text-2xl font-title font-normal text-[#111111]">

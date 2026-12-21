@@ -15,7 +15,7 @@ export default function Info({ userId, email, role, team }: ProfileInfoProps) {
   const displayName = getDisplayName({ userId, role, team });
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl bg-white border border-neutral-200 shadow-sm px-6 py-6 w-full">
+    <section className="flex flex-col gap-4 rounded-lg bg-white border border-neutral-200 shadow-sm px-6 py-6 w-full">
       <h2 className="text-sm font-semibold text-[#737373]">내 정보</h2>
       <div className="flex items-center gap-4">
         <ProfileAvatar team={team} size={64} />

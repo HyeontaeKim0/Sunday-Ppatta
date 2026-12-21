@@ -34,7 +34,7 @@ export default function CreatePostButton({
       <div className="fixed bottom-[100px] right-5">
         <button
           onClick={handlePress}
-          className="flex items-center justify-center w-[50px] h-[50px] rounded-full bg-signature text-white text-lg font-bold shrink-0 active:bg-[#333333] transition-colors"
+          className="flex items-center justify-center w-[50px] h-[50px] rounded-full bg-signature text-white text-lg font-bold shrink-0 active:brightness-90 transition-colors"
           aria-label="글쓰기"
         >
           <SquarePen className="w-6 h-6" />
@@ -47,7 +47,7 @@ export default function CreatePostButton({
   return (
     <>
       <Button
-        className="bg-[#111111] text-white rounded-xl w-full h-[50px]"
+        className="bg-signature text-white rounded-lg w-full h-[50px]"
         onPress={handlePress}
       >
         {label}
