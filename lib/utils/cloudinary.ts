@@ -40,3 +40,15 @@ export function getOptimizedCloudinaryUrl(
 
   return url.replace("/upload/", `/upload/${transforms.join(",")}/`);
 }
+
+/** 링크 미리보기용. 1200×630으로 자르고(중요한 부분 기준) 모든 메신저가 읽는 JPG로 받는다. */
+export function getOgCloudinaryUrl(url: string): string {
+  if (!url.includes(`${CLOUDINARY_HOST}/`) || !url.includes("/upload/")) {
+    return url;
+  }
+
+  return url.replace(
+    "/upload/",
+    "/upload/c_fill,g_auto,w_1200,h_630,f_jpg,q_auto/",
+  );
+}

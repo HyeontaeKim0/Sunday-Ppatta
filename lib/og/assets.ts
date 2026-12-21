@@ -2,7 +2,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export const OG_SIZE = { width: 1200, height: 630 };
+import { OG_SIZE } from "@/lib/og/size";
+
+export { OG_SIZE };
 
 export async function loadOgFont() {
   return {

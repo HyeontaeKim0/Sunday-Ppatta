@@ -1,20 +1,19 @@
+/* eslint-disable @next/next/no-img-element -- next/og는 next/image를 쓸 수 없다 */
 import { ImageResponse } from "next/og";
 import { loadLogo, loadOgFont, OG_SIZE } from "@/lib/og/assets";
 import { prisma } from "@/lib/prisma";
 import { BOARD_CATEGORY_LABELS } from "@/lib/utils/BoardCategories";
 
-export const alt = "SUNDAY PPATTA 게시글";
-export const size = OG_SIZE;
-export const contentType = "image/png";
-
 const MAX_TITLE = 48;
 
-/** 링크 미리보기. 익명 게시판이므로 제목과 분류만 쓰고 작성자 정보는 넣지 않는다. */
-export default async function Image({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+/**
+ * 사진이 없는 글의 링크 미리보기 카드.
+ * 익명 게시판이므로 제목과 분류만 쓰고 작성자 정보는 넣지 않는다.
+ */
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
   const { id } = await params;
   const [post, font, logo] = await Promise.all([
     prisma.boardPost.findUnique({
@@ -64,6 +63,6 @@ export default async function Image({
         </div>
       </div>
     ),
-    { ...size, fonts: [font] },
+    { ...OG_SIZE, fonts: [font] },
   );
 }

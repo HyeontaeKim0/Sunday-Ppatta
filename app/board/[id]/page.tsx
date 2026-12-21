@@ -12,6 +12,8 @@ import { auth } from "@/auth";
 import BoardDetailClient from "@/components/board/boardDetail/BoardDetailClient";
 import CommentSection from "@/components/board/boardDetail/CommentSection";
 import Link from "next/link";
+import { getOgCloudinaryUrl } from "@/lib/utils/cloudinary";
+import { OG_SIZE } from "@/lib/og/size";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
@@ -29,6 +31,15 @@ export async function generateMetadata({
 
   const description = post.content.replace(/\s+/g, " ").trim().slice(0, 150);
 
+  // 사진이 있는 글은 첫 사진을, 없으면 제목 카드를 미리보기로 쓴다.
+  const image = {
+    url: post.images[0]
+      ? getOgCloudinaryUrl(post.images[0])
+      : `/board/${id}/og`,
+    ...OG_SIZE,
+    alt: post.title,
+  };
+
   return {
     title: post.title,
     description,
@@ -39,6 +50,13 @@ export async function generateMetadata({
       title: post.title,
       description,
       type: "article",
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description,
+      images: [image],
     },
   };
 }

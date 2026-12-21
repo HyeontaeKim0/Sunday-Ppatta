@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  getOgCloudinaryUrl,
   getOptimizedCloudinaryUrl,
   isCloudinaryImageUrl,
 } from "@/lib/utils/cloudinary";
@@ -53,6 +54,21 @@ describe("getOptimizedCloudinaryUrl", () => {
 
   it("Cloudinary가 아닌 URL은 그대로 돌려준다", () => {
     expect(getOptimizedCloudinaryUrl("https://example.com/a.png")).toBe(
+      "https://example.com/a.png",
+    );
+  });
+});
+
+describe("getOgCloudinaryUrl", () => {
+  it("1200×630 JPG로 자르고, Cloudinary가 아니면 그대로 둔다", () => {
+    expect(
+      getOgCloudinaryUrl(
+        "https://res.cloudinary.com/mycloud/image/upload/v1/a.png",
+      ),
+    ).toBe(
+      "https://res.cloudinary.com/mycloud/image/upload/c_fill,g_auto,w_1200,h_630,f_jpg,q_auto/v1/a.png",
+    );
+    expect(getOgCloudinaryUrl("https://example.com/a.png")).toBe(
       "https://example.com/a.png",
     );
   });
