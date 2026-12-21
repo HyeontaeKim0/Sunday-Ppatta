@@ -38,6 +38,8 @@ export const metadata: Metadata = {
     template: "%s - SUNDAY PPATTA",
   },
   description: SITE_DESCRIPTION,
+  // 아이폰 홈 화면에 추가할 때 아이콘 밑에 붙는 이름
+  appleWebApp: { title: "PPATTA" },
   openGraph: {
     type: "website",
     locale: "ko_KR",
