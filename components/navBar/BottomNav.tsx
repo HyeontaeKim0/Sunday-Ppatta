@@ -16,7 +16,7 @@ export default function BottomNav() {
 
   return (
     <>
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-[#e5e5e5] md:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-[#e5e5e5] pb-[max(env(safe-area-inset-bottom),0.75rem)] md:hidden">
         <div className="flex items-center justify-around h-16">
           {navItems.map((item) => {
             const Icon = item.icon;

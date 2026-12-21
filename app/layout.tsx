@@ -67,6 +67,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  // 아이폰 홈 막대 영역 값(safe-area-inset)을 읽으려면 필요하다.
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({
@@ -85,7 +87,7 @@ export default async function RootLayout({
       style={team ? ({ "--team": team.color } as React.CSSProperties) : undefined}
       className={`${geistSans.variable} ${geistMono.variable} ${headingFont.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col pb-16 md:pb-0">
+      <body className="flex min-h-full flex-col pb-[calc(4rem+max(env(safe-area-inset-bottom),0.75rem))] md:pb-0">
         <AuthSessionProvider>
           <QueryProvider>
             <NavBar />

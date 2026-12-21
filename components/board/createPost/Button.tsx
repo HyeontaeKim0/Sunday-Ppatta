@@ -31,7 +31,7 @@ export default function CreatePostButton({
 
   if (compact) {
     return (
-      <div className="fixed bottom-[100px] right-5">
+      <div className="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] right-5">
         <button
           onClick={handlePress}
           className="flex items-center justify-center w-[50px] h-[50px] rounded-full bg-signature text-white text-lg font-bold shrink-0 active:brightness-90 transition-colors"
