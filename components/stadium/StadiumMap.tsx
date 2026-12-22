@@ -165,6 +165,9 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
   const [tab, setTab] = useState<Tab>("inside");
   const [floor, setFloor] = useState("");
   const [copied, setCopied] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const mounted = useRef(false);
   // 터치 기기에서는 지도를 기본으로 고정한다. 지도 위에서 시작한 스크롤이 지도만 움직여서
   // 페이지가 안 내려가기 때문이다.
   const [touch, setTouch] = useState(false);
@@ -332,6 +335,20 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
     };
   });
 
+  // 층·탭을 바꾸면 목록이 새로 시작하니, 아래로 내려가 있었다면 목록 맨 위(고정 영역 바로 아래)로 올린다.
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    const list = listRef.current;
+    const bar = barRef.current;
+    if (!list || !bar) return;
+    const gap =
+      list.getBoundingClientRect().top - bar.getBoundingClientRect().bottom;
+    if (gap < 0) window.scrollBy({ top: gap - 8, behavior: "smooth" });
+  }, [floor, tab]);
+
   if (!key || failed) return null;
 
   const tabButton = (value: Tab, label: string, count: number) => (
@@ -361,7 +378,10 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
   return (
     <div className="flex flex-col gap-3">
       {/* 지도·탭·층 칩이 상단바(56px) 아래에 붙어, 목록을 내려도 계속 보이고 바로 전환할 수 있다. */}
-      <div className="sticky top-14 z-30 -mx-4 flex flex-col gap-2 bg-[#f5f6f8] px-4 pb-2 pt-1 md:-mx-6 md:px-6">
+      <div
+        ref={barRef}
+        className="sticky top-14 z-30 -mx-4 flex flex-col gap-2 bg-[#f5f6f8] px-4 pb-2 pt-1 md:-mx-6 md:px-6"
+      >
         <div className="relative">
           <div
             ref={mapEl}
@@ -435,7 +455,10 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
         </p>
       )}
       {current.length > 0 && (
-        <ul className="flex flex-col divide-y divide-[#e5e5e5] overflow-hidden rounded-xl border border-[#e5e5e5] bg-white">
+        <ul
+          ref={listRef}
+          className="flex flex-col divide-y divide-[#e5e5e5] overflow-hidden rounded-xl border border-[#e5e5e5] bg-white"
+        >
           {(expanded ? current : current.slice(0, PREVIEW_COUNT)).map(
             (place) => (
               <li
