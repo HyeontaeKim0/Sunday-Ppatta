@@ -20,21 +20,21 @@ export default function ProfileActivityTabs({
 }: ProfileActivityTabsProps) {
   return (
     <Tabs
-      className="w-full [&_[data-slot=tabs-tab][data-selected=true]]:text-signature [&_[data-slot=tabs-tab][data-selected=true]]:font-semibold [&_[data-slot=tabs-indicator]]:bg-signature"
+      className="w-full [&_[data-slot=tabs-tab]]:whitespace-nowrap [&_[data-slot=tabs-tab][data-selected=true]]:text-signature [&_[data-slot=tabs-tab][data-selected=true]]:font-semibold [&_[data-slot=tabs-indicator]]:bg-signature"
       variant="secondary"
     >
       <Tabs.ListContainer>
         <Tabs.List aria-label="마이페이지 활동">
           <Tabs.Tab id="posts">
-            작성한 글 ({posts.length})
+            내 글 {posts.length}
             <Tabs.Indicator />
           </Tabs.Tab>
           <Tabs.Tab id="comments">
-            작성한 댓글 ({comments.length})
+            내 댓글 {comments.length}
             <Tabs.Indicator />
           </Tabs.Tab>
           <Tabs.Tab id="liked">
-            좋아요한 글 ({likedPosts.length})
+            좋아요 {likedPosts.length}
             <Tabs.Indicator />
           </Tabs.Tab>
         </Tabs.List>
