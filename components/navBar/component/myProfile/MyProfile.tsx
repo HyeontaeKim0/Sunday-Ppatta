@@ -5,6 +5,7 @@ import type { Session } from "next-auth";
 import { signOut } from "next-auth/react";
 import { Drawer, Button, useOverlayState } from "@heroui/react";
 import { useRouter } from "next/navigation";
+import { clearTeam } from "@/app/team/actions";
 import { Bell, Menu } from "lucide-react";
 
 import { getDisplayName } from "@/lib/utils/anonymousName";
@@ -43,9 +44,10 @@ export default function MyProfile({ session }: { session: Session }) {
     markReadMutation.mutate({ markAll: true });
   };
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
     drawerState.close();
-    void signOut({ callbackUrl: "/home" });
+    await clearTeam();
+    await signOut({ callbackUrl: "/home" });
   };
 
   const handleNotificationClick = async (notification: NotificationItem) => {

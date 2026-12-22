@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { deleteAccount } from "@/lib/services/accountService";
+import { TEAM_COOKIE } from "@/lib/utils/teams";
 import { deleteBoardImages } from "@/lib/services/cloudinaryService";
 
 // DELETE /api/account — 로그인한 본인의 계정을 탈퇴시킨다.
@@ -36,5 +37,8 @@ export async function DELETE() {
     console.error("탈퇴 후 사진 삭제 실패", error);
   }
 
-  return NextResponse.json({ success: true });
+  // 탈퇴하면 처음 상태로 돌아가도록 응원팀 쿠키도 지운다.
+  const response = NextResponse.json({ success: true });
+  response.cookies.delete(TEAM_COOKIE);
+  return response;
 }

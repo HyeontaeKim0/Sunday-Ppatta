@@ -28,3 +28,11 @@ export async function saveTeam(code: string) {
     });
   }
 }
+
+/**
+ * 로그아웃할 때 응원팀 쿠키를 지운다. 남겨 두면 로그아웃한 화면에 이전 팀이 보이고,
+ * 다른 계정으로 로그인할 때 그 팀이 새 계정에 저장될 수 있다.
+ */
+export async function clearTeam() {
+  (await cookies()).delete(TEAM_COOKIE);
+}

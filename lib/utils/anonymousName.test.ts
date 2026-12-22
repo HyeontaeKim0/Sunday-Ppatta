@@ -6,11 +6,11 @@ describe("getAnonymousName", () => {
     expect(getAnonymousName("user-1")).toBe(getAnonymousName("user-1"));
   });
 
-  it("'지나가는 숨숨 XXXX'(1000~9999) 형식이다", () => {
+  it("'지나가는 팬 XXXX'(1000~9999) 형식이다", () => {
     const name = getAnonymousName("cmwlzr6tu00009zq7e0example");
-    const num = Number(name.replace("지나가는 숨숨 ", ""));
+    const num = Number(name.replace("지나가는 팬 ", ""));
 
-    expect(name).toMatch(/^지나가는 숨숨 \d{4}$/);
+    expect(name).toMatch(/^지나가는 팬 \d{4}$/);
     expect(num).toBeGreaterThanOrEqual(1000);
     expect(num).toBeLessThanOrEqual(9999);
   });

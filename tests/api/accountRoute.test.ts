@@ -42,6 +42,14 @@ describe("DELETE /api/account", () => {
     expect(deleteBoardImages).toHaveBeenCalledWith(["img1"]);
   });
 
+  it("응원팀 쿠키도 지운다", async () => {
+    asUser();
+
+    const response = await DELETE();
+
+    expect(response.headers.get("set-cookie")).toMatch(/team=;/);
+  });
+
   it("사진 삭제가 실패해도 탈퇴는 성공이다", async () => {
     asUser();
     vi.mocked(deleteBoardImages).mockRejectedValue(new Error("cloudinary"));

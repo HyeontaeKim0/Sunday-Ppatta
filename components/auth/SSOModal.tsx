@@ -18,7 +18,10 @@ interface SSOModalProps {
 export default function SSOModal({ state }: SSOModalProps) {
   const handleGoogleSignIn = () => {
     signIn("google", {
-      callbackUrl: window.location.pathname + window.location.search,
+      // 길목 페이지가 응원팀 유무를 보고 원래 화면이나 팀 선택으로 보낸다.
+      callbackUrl: `/auth/after?next=${encodeURIComponent(
+        window.location.pathname + window.location.search,
+      )}`,
     });
   };
 

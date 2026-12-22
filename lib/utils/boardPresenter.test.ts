@@ -35,7 +35,7 @@ describe("presentBoardPost", () => {
       "role",
       "team",
     ]);
-    expect(result.author.displayName).toMatch(/^지나가는 숨숨 \d{4}$/);
+    expect(result.author.displayName).toMatch(/^지나가는 팬 \d{4}$/);
     expect(result.author.role).toBe("USER");
   });
 
