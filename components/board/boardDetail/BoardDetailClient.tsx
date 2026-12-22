@@ -223,12 +223,6 @@ export default function BoardDetailClient({
             <span>{formatDate(post.createdAt)}</span>
           </div>
           <div className="flex items-center gap-3">
-            {!isAuthor && (
-              <ReportBlockButton
-                postId={post.id}
-                currentUserId={currentUserId}
-              />
-            )}
             <span className="flex items-center gap-1">
               <svg
                 width="13"
@@ -396,6 +390,11 @@ export default function BoardDetailClient({
             ))}
           </div>
         )
+      )}
+      {!isAuthor && !isEditing && (
+        <div className="flex justify-end">
+          <ReportBlockButton postId={post.id} currentUserId={currentUserId} />
+        </div>
       )}
       <DeleteConfirmModal
         state={deleteModalState}
