@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { v2 as cloudinary } from "cloudinary";
-import { getCloudinaryCloudName } from "@/lib/utils/cloudinary";
+import {
+  getBoardImagePublicId,
+  getCloudinaryCloudName,
+} from "@/lib/utils/cloudinary";
 
 const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",
@@ -63,4 +66,18 @@ export async function uploadBoardImage(file: File): Promise<string> {
   });
 
   return result.secure_url;
+}
+
+/** 게시판 사진을 Cloudinary에서 지운다. 우리 폴더의 사진이 아닌 주소는 건너뛴다. */
+export async function deleteBoardImages(urls: string[]): Promise<void> {
+  const publicIds = urls
+    .map(getBoardImagePublicId)
+    .filter((id): id is string => id !== null);
+  if (publicIds.length === 0) return;
+
+  ensureCloudinaryConfig();
+  // 한 번에 100개까지 지울 수 있다.
+  for (let i = 0; i < publicIds.length; i += 100) {
+    await cloudinary.api.delete_resources(publicIds.slice(i, i + 100));
+  }
 }

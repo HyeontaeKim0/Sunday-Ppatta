@@ -27,6 +27,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.6,
     })),
+    { url: `${base}/terms`, changeFrequency: "yearly" as const, priority: 0.2 },
+    { url: `${base}/privacy`, changeFrequency: "yearly" as const, priority: 0.2 },
     {
       url: `${base}/meeting`,
       changeFrequency: "daily",

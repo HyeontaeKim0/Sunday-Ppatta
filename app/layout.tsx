@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Black_Han_Sans, Geist, Geist_Mono } from "next/font/google";
 import NavBar from "@/components/navBar/NavBar";
 import BottomNav from "@/components/navBar/BottomNav";
+import SiteFooter from "@/components/common/SiteFooter";
 
 import { AuthSessionProvider } from "@/components/auth/session-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
@@ -101,6 +102,7 @@ export default async function RootLayout({
           <QueryProvider>
             <NavBar />
             {children}
+            <SiteFooter />
             <BottomNav />
           </QueryProvider>
         </AuthSessionProvider>

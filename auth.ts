@@ -13,6 +13,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Google({
       clientId: process.env.AUTH_GOOGLE_ID,
       clientSecret: process.env.AUTH_GOOGLE_SECRET,
+      // 없으면 로그인했던 구글 계정으로 바로 들어가 다른 계정으로 바꿀 수 없다.
+      authorization: { params: { prompt: "select_account" } },
     }),
   ],
   // DB 세션은 Edge 미들웨어와 Prisma 조합에서 문제가 되기 쉬워 JWT 세션을 사용합니다.
@@ -30,8 +32,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           where: { id: token.id },
           select: { team: true, role: true },
         });
-        token.team = row?.team ?? null;
-        if (row) token.role = row.role;
+        // 탈퇴한 계정의 로그인 정보는 더 이상 쓰지 못하게 세션을 끝낸다.
+        if (!row) return null;
+        token.team = row.team ?? null;
+        token.role = row.role;
       }
       return token;
     },

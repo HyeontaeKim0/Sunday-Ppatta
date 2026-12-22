@@ -2,6 +2,7 @@
 
 import Logo from "@/assets/logo/Ppatta.png";
 import Image from "next/image";
+import Link from "next/link";
 import { Modal, useOverlayState } from "@heroui/react";
 import type { UseOverlayStateReturn } from "@heroui/react";
 import { signIn } from "next-auth/react";
@@ -67,6 +68,17 @@ export default function SSOModal({ state }: SSOModalProps) {
                 </svg>
                 Google로 시작하기
               </button>
+              <p className="text-center text-xs text-[#737373]">
+                시작하면{" "}
+                <Link href="/terms" className="underline">
+                  이용약관
+                </Link>
+                과{" "}
+                <Link href="/privacy" className="underline">
+                  개인정보처리방침
+                </Link>
+                에 동의한 것으로 봐요.
+              </p>
             </Modal.Body>
           </Modal.Dialog>
         </Modal.Container>

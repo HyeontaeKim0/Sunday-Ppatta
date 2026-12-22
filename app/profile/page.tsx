@@ -1,4 +1,5 @@
 import Info from "@/components/profile/info/Info";
+import DeleteAccountSection from "@/components/profile/DeleteAccountSection";
 import ProfileActivityTabs from "@/components/profile/ProfileActivityTabs";
 import { requireUser } from "@/lib/auth/requireUser";
 import {
@@ -44,6 +45,8 @@ export default async function ProfilePage() {
           }))}
           likedPosts={presentBoardPosts(likedPosts, userId)}
         />
+
+        <DeleteAccountSection isAdmin={session.user.role === "ADMIN"} />
       </div>
     </div>
   );
