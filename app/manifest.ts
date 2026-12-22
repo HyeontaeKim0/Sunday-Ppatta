@@ -14,7 +14,7 @@ export default function manifest(): MetadataRoute.Manifest {
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-      // 안드로이드가 원·둥근 사각형으로 잘라도 캐릭터가 남도록 여백을 둔 그림
+      // 안드로이드가 원·둥근 사각형으로 잘라도 글자가 남도록 여백을 둔 그림
       {
         src: "/icons/maskable-512.png",
         sizes: "512x512",

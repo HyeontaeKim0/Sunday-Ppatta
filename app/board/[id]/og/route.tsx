@@ -1,6 +1,5 @@
-/* eslint-disable @next/next/no-img-element -- next/og는 next/image를 쓸 수 없다 */
 import { ImageResponse } from "next/og";
-import { loadLogo, loadOgFont, OG_SIZE } from "@/lib/og/assets";
+import { BRAND_COLOR, loadOgFont, OG_SIZE } from "@/lib/og/assets";
 import { prisma } from "@/lib/prisma";
 import { BOARD_CATEGORY_LABELS } from "@/lib/utils/BoardCategories";
 
@@ -15,13 +14,12 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  const [post, font, logo] = await Promise.all([
+  const [post, font] = await Promise.all([
     prisma.boardPost.findUnique({
       where: { id },
       select: { title: true, category: true },
     }),
     loadOgFont(),
-    loadLogo(),
   ]);
 
   const title = post?.title ?? "야구 팬 커뮤니티";
@@ -38,7 +36,7 @@ export async function GET(
           justifyContent: "space-between",
           padding: 72,
           background: "white",
-          borderLeft: "28px solid #111111",
+          borderLeft: `28px solid ${BRAND_COLOR}`,
           color: "#111111",
           fontFamily: "Black Han Sans",
         }}
@@ -59,7 +57,9 @@ export async function GET(
             : title}
         </div>
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
-          <img src={logo} width={128} height={160} alt="" />
+          <div style={{ display: "flex", fontSize: 56, color: BRAND_COLOR }}>
+            PPATTA
+          </div>
         </div>
       </div>
     ),

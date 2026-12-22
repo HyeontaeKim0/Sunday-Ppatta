@@ -1,6 +1,5 @@
-/* eslint-disable @next/next/no-img-element -- next/og는 next/image를 쓸 수 없다 */
 import { ImageResponse } from "next/og";
-import { loadCharacter, loadLogo, loadOgFont } from "@/lib/og/assets";
+import { BRAND_COLOR, loadOgFont } from "@/lib/og/assets";
 import { parseRanking } from "@/lib/predict/ranking";
 
 const SIZE = { width: 1080, height: 1350 };
@@ -13,11 +12,7 @@ export async function GET(
   const teams = parseRanking((await params).code);
   if (!teams) return new Response("Not found", { status: 404 });
 
-  const [font, logo, characters] = await Promise.all([
-    loadOgFont(),
-    loadLogo(),
-    Promise.all(teams.map((team) => loadCharacter(team.code))),
-  ]);
+  const font = await loadOgFont();
   const [champion] = teams;
 
   const column = (rank: number, width: number, image: number) => {
@@ -39,12 +34,21 @@ export async function GET(
           borderBottom: `10px solid ${team.color}`,
         }}
       >
-        <img
-          src={characters[rank - 1]}
-          width={image}
-          height={Math.round((image * 7) / 6)}
-          alt=""
-        />
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: image,
+            height: image,
+            borderRadius: image / 2,
+            background: team.color,
+            color: "white",
+            fontSize: Math.round(image * (team.short.length <= 2 ? 0.36 : 0.3)),
+          }}
+        >
+          {team.short}
+        </div>
         <div style={{ display: "flex", marginTop: 18, fontSize: 36 }}>
           {`${rank}위 ${team.short}`}
         </div>
@@ -112,8 +116,9 @@ export async function GET(
               background: "white",
             }}
           >
-            {/* 어깨까지 원 안에 들어오는 크기. 원 밖으로 잘리면 지저분해 보인다. */}
-            <img src={characters[0]} width={252} height={294} alt="" />
+            <div style={{ display: "flex", fontSize: 120, color: champion.color }}>
+              {champion.short}
+            </div>
           </div>
         </div>
 
@@ -144,7 +149,9 @@ export async function GET(
             justifyContent: "space-between",
           }}
         >
-          <img src={logo} width={80} height={100} alt="" />
+          <div style={{ display: "flex", fontSize: 44, color: BRAND_COLOR }}>
+            PPATTA
+          </div>
           <div style={{ display: "flex", fontSize: 30, color: "#525252" }}>
             sundayppatta.vercel.app/predict
           </div>

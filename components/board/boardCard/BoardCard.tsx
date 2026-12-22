@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { getOptimizedCloudinaryUrl } from "@/lib/utils/cloudinary";
 import { BOARD_CATEGORY_LABELS } from "@/lib/utils/BoardCategories";
 import type { BoardPost } from "@/lib/types/BoardData";
 import formatRelativeTime from "@/lib/utils/FormatRelativeTime";
@@ -20,17 +22,35 @@ export default function BoardCard({
 
   return (
     <div className="flex flex-col w-full rounded-lg bg-white overflow-hidden border border-[#e5e5e5] px-4 py-4 md:px-6 md:py-5 gap-3 cursor-pointer hover:border-signature transition-colors">
-      {/* 상단: 카테고리 + 제목 */}
-      <div className="flex flex-col gap-1.5">
-        <span className="text-xs font-semibold text-signature bg-signature/15 rounded-sm px-3 py-1 w-fit">
-          {BOARD_CATEGORY_LABELS[post.category] ?? post.category}
-        </span>
-        <h3 className="text-base font-bold text-[#111111] leading-snug line-clamp-1">
-          {post.title}
-        </h3>
-        <p className="text-sm text-[#737373] leading-relaxed line-clamp-2">
-          {post.content}
-        </p>
+      {/* 상단: 카테고리 + 제목 (사진이 있으면 오른쪽에 대표 사진) */}
+      <div className="flex items-start gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className="text-[11px] font-medium text-[#6b7684] bg-[#f1f2f4] rounded px-1.5 py-0.5 w-fit">
+            {BOARD_CATEGORY_LABELS[post.category] ?? post.category}
+          </span>
+          <h3 className="text-base font-bold text-[#111111] leading-snug line-clamp-1">
+            {post.title}
+          </h3>
+          <p className="text-sm text-[#737373] leading-relaxed line-clamp-2">
+            {post.content}
+          </p>
+        </div>
+        {post.images.length > 0 && (
+          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-[#f1f2f4] md:h-24 md:w-24">
+            <Image
+              src={getOptimizedCloudinaryUrl(post.images[0], { width: 240 })}
+              alt=""
+              fill
+              sizes="96px"
+              className="object-cover"
+            />
+            {post.images.length > 1 && (
+              <span className="absolute bottom-1 right-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium leading-none text-white">
+                {post.images.length}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* 태그 */}

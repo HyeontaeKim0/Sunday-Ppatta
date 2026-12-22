@@ -1,12 +1,9 @@
-import Image from "next/image";
-import DefaultImg from "@/assets/login/DefaultImg.png";
-import OperatorImg from "@/assets/logo/Ppatta.png";
-import { TEAM_IMAGES } from "@/components/team/teamImages";
+import TeamMark from "@/components/team/TeamMark";
 import { findTeam } from "@/lib/utils/teams";
 
 /**
- * 응원팀 캐릭터를 프로필 이미지로 보여준다. 팀 정보가 없으면 기본 이미지.
- * 운영자(공지·자동 글)는 팀과 상관없이 로고 캐릭터를 쓴다.
+ * 응원팀 색 원에 팀 약자를 보여준다. 팀 정보가 없으면 회색 원.
+ * 운영자(공지·자동 글)는 팀과 상관없이 초록 원에 P.
  */
 export default function ProfileAvatar({
   team,
@@ -21,26 +18,27 @@ export default function ProfileAvatar({
 
   if (isOperator) {
     return (
-      <Image
-        src={OperatorImg}
-        alt="운영자"
-        width={size}
-        height={size}
-        style={{ width: size, height: size }}
-        className="shrink-0 object-contain"
-      />
+      <span
+        role="img"
+        aria-label="운영자"
+        style={{ width: size, height: size, fontSize: Math.round(size * 0.46) }}
+        className="inline-flex shrink-0 items-center justify-center rounded-full bg-signature font-title leading-none text-white"
+      >
+        P
+      </span>
     );
   }
 
+  if (code) return <TeamMark team={code} size={size} />;
+
   return (
-    <Image
-      src={code ? TEAM_IMAGES[code] : DefaultImg}
-      alt="프로필"
-      width={size}
-      height={size}
-      style={{ width: size, height: size }}
-      // 캐릭터는 원으로 자르면 모자가 잘리므로 전체를 보여준다.
-      className={`shrink-0 ${code ? "object-contain" : "rounded-full"}`}
-    />
+    <span
+      role="img"
+      aria-label="프로필"
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }}
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#d1d5db] font-bold leading-none text-white"
+    >
+      팬
+    </span>
   );
 }

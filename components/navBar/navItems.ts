@@ -7,3 +7,9 @@ export const navItems = [
   { href: "/stadium", label: "구장", icon: MapPin, requiresAuth: false },
   { href: "/profile", label: "마이", icon: UserPen, requiresAuth: true },
 ];
+
+/** 순위 화면은 캘린더 탭 안에 있으므로 캘린더 탭도 활성으로 본다. */
+export function isNavActive(href: string, pathname: string): boolean {
+  const paths = href === "/home" ? ["/home", "/standings"] : [href];
+  return paths.some((p) => pathname === p || pathname.startsWith(p + "/"));
+}

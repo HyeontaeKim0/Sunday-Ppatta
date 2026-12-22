@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { auth } from "@/auth";
+import HomeSwitch from "@/components/navBar/HomeSwitch";
 import GameCalendar from "@/components/calendar/GameCalendar";
 import TeamPicker from "@/components/team/TeamPicker";
 import { getTodayKST } from "@/lib/utils/kstDate";
@@ -27,6 +28,7 @@ export default async function HomePage() {
   return (
     <div className="flex flex-1 font-sans w-full">
       <div className="flex flex-col gap-3 w-full max-w-3xl mx-auto px-4 py-5 md:py-10 md:px-6">
+        {team && <HomeSwitch current="/home" className="hidden w-60 md:flex" />}
         {team ? (
           <>
             <div className="flex items-center justify-between gap-2">

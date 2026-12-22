@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { loadCharacter, loadLogo, loadOgFont, OG_SIZE } from "@/lib/og/assets";
+import { BRAND_COLOR, loadOgFont, OG_SIZE } from "@/lib/og/assets";
 import { TEAMS } from "@/lib/utils/teams";
 
 export const alt = "PPATTA - 우리 팀 경기 일정과 야구 팬 커뮤니티";
@@ -7,11 +7,7 @@ export const size = OG_SIZE;
 export const contentType = "image/png";
 
 export default async function Image() {
-  const [font, logo, characters] = await Promise.all([
-    loadOgFont(),
-    loadLogo(),
-    Promise.all(TEAMS.map((team) => loadCharacter(team.code))),
-  ]);
+  const font = await loadOgFont();
 
   return new ImageResponse(
     (
@@ -23,20 +19,37 @@ export default async function Image() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "space-between",
-          paddingTop: 48,
-          paddingBottom: 40,
+          paddingTop: 96,
+          paddingBottom: 64,
           background: "white",
           color: "#111111",
           fontFamily: "Black Han Sans",
         }}
       >
-        <img src={logo} width={272} height={340} alt="" />
+        <div style={{ display: "flex", fontSize: 200, color: BRAND_COLOR }}>
+          PPATTA
+        </div>
         <div style={{ display: "flex", fontSize: 46 }}>
           우리 팀 경기 일정과 야구 팬 커뮤니티
         </div>
-        <div style={{ display: "flex" }}>
-          {characters.map((src, i) => (
-            <img key={i} src={src} width={112} height={131} alt="" />
+        <div style={{ display: "flex", gap: 12 }}>
+          {TEAMS.map((team) => (
+            <div
+              key={team.code}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 96,
+                height: 96,
+                borderRadius: 48,
+                background: team.color,
+                color: "white",
+                fontSize: team.short.length <= 2 ? 34 : 28,
+              }}
+            >
+              {team.short}
+            </div>
           ))}
         </div>
       </div>

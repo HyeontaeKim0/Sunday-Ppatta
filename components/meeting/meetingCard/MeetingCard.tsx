@@ -44,7 +44,7 @@ export default function MeetingCard({
       {/* 콘텐츠 섹션 */}
       <div className="flex flex-col justify-between flex-1 px-4 py-5">
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-semibold text-signature bg-signature/15 rounded-sm px-3 py-1 w-fit">
+          <span className="text-[11px] font-medium text-[#6b7684] bg-[#f1f2f4] rounded px-1.5 py-0.5 w-fit">
             {CATEGORY_LABELS[meeting.category] ?? meeting.category}
           </span>
           <h3 className="text-lg font-bold text-[#111111]">{meeting.title}</h3>

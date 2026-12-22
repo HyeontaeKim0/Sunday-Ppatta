@@ -36,7 +36,7 @@ export default function NextGameCard({
         // 왼쪽 두 줄 띠: 메인 컬러 + 서브 컬러. 붉은 계열 팀도 짝지은 색으로 구분된다.
         backgroundImage: teamStripes(mine.color, mine.color2),
       }}
-      className="flex items-center justify-between gap-4 rounded-xl py-4 pl-6 pr-4 text-[#111111]"
+      className="flex items-center justify-between gap-4 rounded-xl py-4 pl-6 pr-4 text-[#111111] mt-5"
     >
       <div className="flex shrink-0 items-baseline">
         {/* 이 글꼴은 숫자가 영문 대문자보다 작아 보여서, 숫자를 더 크게 둔다. */}

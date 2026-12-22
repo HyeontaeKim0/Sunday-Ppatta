@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { TEAM_IMAGES } from "@/components/team/teamImages";
+import TeamMark from "@/components/team/TeamMark";
 import { getGames, getResult, getStartDate } from "@/lib/games/games";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
 
@@ -53,7 +52,7 @@ export default function GameCalendar({
   const selectedGames = gamesByDate.get(selected) ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 mt-5">
       <div className="flex items-center justify-between">
         <button
           type="button"
@@ -133,7 +132,9 @@ export default function GameCalendar({
               className={`flex flex-col items-center gap-1 bg-white min-h-16 py-1.5 ${
                 dayGame ? "cursor-pointer" : ""
               } ${date === selected ? "outline-2 -outline-offset-2" : ""}`}
-              style={date === selected ? { outlineColor: mine.color } : undefined}
+              style={
+                date === selected ? { outlineColor: mine.color } : undefined
+              }
             >
               <span
                 className={`text-xs ${
@@ -182,9 +183,12 @@ export default function GameCalendar({
           );
         })}
         {/* 마지막 주의 남는 칸. 비워 두면 격자선 색(회색)이 그대로 보인다. */}
-        {Array.from({ length: (7 - ((firstWeekday + days) % 7)) % 7 }, (_, i) => (
-          <div key={`trailing-${i}`} className="bg-white" />
-        ))}
+        {Array.from(
+          { length: (7 - ((firstWeekday + days) % 7)) % 7 },
+          (_, i) => (
+            <div key={`trailing-${i}`} className="bg-white" />
+          ),
+        )}
       </div>
 
       {selectedGames.length > 0 ? (
@@ -231,20 +235,10 @@ export default function GameCalendar({
                   </a>
                 )}
               </div>
-              {/* 왼쪽은 응원팀, 오른쪽은 마주 보도록 좌우 반전한 상대팀 */}
-              <div className="flex shrink-0 items-end gap-1">
-                <Image
-                  src={TEAM_IMAGES[mine.code]}
-                  alt={mine.name}
-                  sizes="80px"
-                  className="h-20 w-auto sm:h-24"
-                />
-                <Image
-                  src={TEAM_IMAGES[rival.code]}
-                  alt={rival.name}
-                  sizes="80px"
-                  className="h-20 w-auto -scale-x-100 sm:h-24"
-                />
+              {/* 왼쪽은 응원팀, 오른쪽은 상대팀 */}
+              <div className="flex shrink-0 items-center gap-2">
+                <TeamMark team={mine.code} size={56} />
+                <TeamMark team={rival.code} size={56} />
               </div>
             </div>
           );

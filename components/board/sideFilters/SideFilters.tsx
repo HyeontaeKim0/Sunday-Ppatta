@@ -83,13 +83,13 @@ export default function BoardSideFilters({
               key={category}
               className={`flex justify-between px-2 mt-2 cursor-pointer rounded-lg py-1 transition-colors ${
                 isActive
-                  ? "bg-signature/10 text-signature"
+                  ? "bg-[#f1f2f4] text-[#191f28]"
                   : "hover:bg-neutral-100"
               }`}
               onClick={() => handleCategoryClick(category)}
             >
               {isActive ? (
-                <div className="text-sm font-bold text-signature">
+                <div className="text-sm font-bold text-[#191f28]">
                   한번 더 누르면 전체 !!
                 </div>
               ) : (

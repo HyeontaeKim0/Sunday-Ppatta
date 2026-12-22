@@ -7,10 +7,8 @@ import { useSession } from "next-auth/react";
 import MyProfile from "./component/myProfile/MyProfile";
 import SearchInput from "./component/searchInput/SearchInput";
 import SSOModal, { useOverlayState } from "@/components/auth/SSOModal";
-import { navItems } from "./navItems";
-
-import Logo from "@/assets/logo/Ppatta.png";
-import Image from "next/image";
+import HomeSwitch from "./HomeSwitch";
+import { isNavActive, navItems } from "./navItems";
 
 
 export default function NavBar() {
@@ -23,14 +21,16 @@ export default function NavBar() {
       <div className="flex h-14 items-center px-4 md:px-5 bg-white border-b border-[#e5e5e5] sticky top-0 z-40">
         <div className="flex items-center justify-between w-full">
           <div className="flex items-center gap-4 md:gap-6">
-            <Link href="/home" className="flex items-center">
-              <Image src={Logo} alt="PPATTA" width={38} priority />
-            </Link>
+            {/* 모바일: 예전 로고 자리에 캘린더|순위 토글. 두 화면에서만 보인다. */}
+            {(pathname === "/home" || pathname === "/standings") && (
+              <HomeSwitch
+                current={pathname}
+                className="w-40 md:hidden"
+              />
+            )}
             <nav className="hidden md:flex items-center gap-5">
               {navItems.map((item) => {
-                const isActive =
-                  pathname === item.href ||
-                  pathname.startsWith(item.href + "/");
+                const isActive = isNavActive(item.href, pathname);
                 const className = `text-sm font-semibold cursor-pointer ${
                   isActive ? "text-signature" : "text-[#737373]"
                 }`;

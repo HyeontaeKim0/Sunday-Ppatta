@@ -8,19 +8,20 @@
   /* HeroUI와 Tailwind의 rounded-* 는 모두 --radius 에서 계산된다. */
   --radius: 0.75rem;
   --field-radius: 0.75rem;
-  /* --team 은 layout.tsx 가 응원팀 색으로 넣는다. 팀을 고르기 전에는 검정·회색. */
-  --accent: var(--team, #111111);
+  /* 앱 시그니처 색. 지금은 임시 무채색(슬레이트). 팀을 골라도 바뀌지 않는다. 팀 색은 캘린더·팀 배지처럼 팀 관련 곳에서만 직접 쓴다. */
+  --brand: #333d4b;
+  --accent: var(--brand);
   --accent-foreground: #ffffff;
-  --focus: var(--team, #111111);
-  /* 화면 바탕. 흰 카드가 떠 보이도록 팀 색을 아주 옅게 섞는다. */
-  --page: color-mix(in srgb, var(--team, #6b7280) 7%, white);
+  --focus: var(--brand);
+  /* 화면 바탕. 흰 카드가 떠 보이는 차가운 밝은 회색. */
+  --page: #f5f6f8;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-signature: var(--team, #111111);
-  --color-text-signature: #333333;
+  --color-signature: var(--brand);
+  --color-text-signature: #191f28;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-title: var(--font-heading), var(--font-sans), sans-serif;

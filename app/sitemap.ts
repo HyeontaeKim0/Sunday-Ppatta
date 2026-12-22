@@ -13,6 +13,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
+      url: `${base}/standings`,
+      changeFrequency: "daily",
+      priority: 0.8,
+    },
+    {
       url: `${base}/board`,
       changeFrequency: "hourly",
       priority: 0.9,

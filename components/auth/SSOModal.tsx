@@ -1,7 +1,5 @@
 "use client";
 
-import Logo from "@/assets/logo/Ppatta.png";
-import Image from "next/image";
 import Link from "next/link";
 import { Modal, useOverlayState } from "@heroui/react";
 import type { UseOverlayStateReturn } from "@heroui/react";
@@ -35,7 +33,7 @@ export default function SSOModal({ state }: SSOModalProps) {
             </Modal.Header>
 
             <Modal.Body className="flex flex-col items-center gap-6 pb-4">
-              <Image src={Logo} alt="PPATTA" width={120} />
+              <span className="font-title text-4xl text-signature">PPATTA</span>
 
               <div className="flex flex-col items-center gap-1 text-center">
                 <Modal.Heading className="text-lg font-bold text-[#111111]">

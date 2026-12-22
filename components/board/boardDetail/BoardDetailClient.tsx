@@ -189,7 +189,7 @@ export default function BoardDetailClient({
                   ))}
               </div>
             ) : (
-              <span className="text-xs font-semibold text-signature bg-signature/15 rounded-sm px-3 py-1 w-fit">
+              <span className="text-[11px] font-medium text-[#6b7684] bg-[#f1f2f4] rounded px-1.5 py-0.5 w-fit">
                 {BOARD_CATEGORY_LABELS[post.category] ?? post.category}
               </span>
             )}
@@ -284,7 +284,7 @@ export default function BoardDetailClient({
           isSelected={isLiked}
           onPress={handleToggleLike}
           isDisabled={isLikePending}
-          className="flex items-center gap-1 transition-colors isDisabled:opacity-50 cursor-pointer text-red-500 bg-red-500/10"
+          className="flex items-center gap-1 transition-colors isDisabled:opacity-50 cursor-pointer text-red-500"
           aria-label={isLiked ? "좋아요 취소" : "좋아요"}
         >
           <svg

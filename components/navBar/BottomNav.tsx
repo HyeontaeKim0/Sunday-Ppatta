@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import SSOModal, { useOverlayState } from "@/components/auth/SSOModal";
-import { navItems } from "./navItems";
+import { isNavActive, navItems } from "./navItems";
 
 const navItemClassName =
   "flex flex-col items-center justify-center gap-0.5 flex-1 h-full active:bg-[#f5f5f5] transition-colors";
@@ -20,9 +20,7 @@ export default function BottomNav() {
         <div className="flex items-center justify-around h-16">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive =
-              pathname === item.href ||
-              pathname.startsWith(item.href + "/");
+            const isActive = isNavActive(item.href, pathname);
 
             if (item.requiresAuth && !session) {
               return (

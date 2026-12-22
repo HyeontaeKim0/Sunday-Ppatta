@@ -1,6 +1,5 @@
-/* eslint-disable @next/next/no-img-element -- next/og는 next/image를 쓸 수 없다 */
 import { ImageResponse } from "next/og";
-import { loadLogo } from "@/lib/og/assets";
+import { BRAND_COLOR, loadOgFont } from "@/lib/og/assets";
 import { SPLASH_SCREENS } from "@/lib/splash";
 
 // 빌드할 때 한 번 만들어 둔다. 목록에 없는 크기는 404.
@@ -18,8 +17,8 @@ export async function GET(
   const screen = SPLASH_SCREENS.find((s) => s.size === size);
   if (!screen) return new Response("Not found", { status: 404 });
 
-  // 그림 비율 4:5, 화면 너비의 절반
-  const logoWidth = Math.round(screen.width * 0.5);
+  // 글자 로고는 화면 너비의 절반 정도
+  const fontSize = Math.round(screen.width * 0.14);
 
   return new ImageResponse(
     (
@@ -33,14 +32,18 @@ export async function GET(
           background: "white",
         }}
       >
-        <img
-          src={await loadLogo()}
-          width={logoWidth}
-          height={Math.round(logoWidth * 1.25)}
-          alt=""
-        />
+        <div
+          style={{
+            display: "flex",
+            fontSize,
+            color: BRAND_COLOR,
+            fontFamily: "Black Han Sans",
+          }}
+        >
+          PPATTA
+        </div>
       </div>
     ),
-    { width: screen.width, height: screen.height },
+    { width: screen.width, height: screen.height, fonts: [await loadOgFont()] },
   );
 }
