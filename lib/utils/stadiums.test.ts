@@ -22,7 +22,7 @@ describe("구장", () => {
     }
   });
 
-  it("잠실은 LG와 두산이 함께 쓴다", () => {
+  it("서울올림픽주경기장(id jamsil)은 LG와 두산이 함께 쓴다", () => {
     const jamsil = findStadium("jamsil")!;
 
     expect(getStadiumTeams(jamsil).map((t) => t.code).sort()).toEqual([
@@ -33,7 +33,7 @@ describe("구장", () => {
 
   it("지도 링크는 검색어를 인코딩한다", () => {
     expect(getMapLink(findStadium("jamsil")!)).toBe(
-      `https://map.kakao.com/link/search/${encodeURIComponent("잠실야구장")}`,
+      `https://map.kakao.com/link/search/${encodeURIComponent("잠실올림픽주경기장")}`,
     );
   });
 });

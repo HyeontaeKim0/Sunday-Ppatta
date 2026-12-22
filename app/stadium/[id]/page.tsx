@@ -7,7 +7,12 @@ import StadiumMap from "@/components/stadium/StadiumMap";
 import { auth } from "@/auth";
 import { getBoardPosts } from "@/lib/services/boardService";
 import { presentBoardPosts } from "@/lib/utils/boardPresenter";
-import { findStadium, getMapLink, getStadiumTeams } from "@/lib/utils/stadiums";
+import {
+  findStadium,
+  getMapLink,
+  getMapQuery,
+  getStadiumTeams,
+} from "@/lib/utils/stadiums";
 
 // 후기는 계속 늘어나므로 요청할 때마다 읽는다.
 export const dynamic = "force-dynamic";
@@ -62,7 +67,7 @@ export default async function StadiumPage({
 
         <section className="flex flex-col gap-3">
           {/* <h2 className="text-sm font-bold text-[#333333]">지도에서 보기</h2> */}
-          <StadiumMap stadiumName={stadium.name} />
+          <StadiumMap stadiumName={getMapQuery(stadium)} />
         </section>
 
         <section className="flex flex-col gap-3 mt-10">

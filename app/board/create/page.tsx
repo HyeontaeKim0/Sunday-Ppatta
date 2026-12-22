@@ -17,7 +17,7 @@ export default function CreateBoardPage() {
 
 function CreateBoardForm() {
   const router = useRouter();
-  // /board/create?category=food&tag=잠실야구장 처럼 미리 채워서 들어올 수 있다.
+  // /board/create?category=food&tag=서울올림픽주경기장 처럼 미리 채워서 들어올 수 있다.
   const params = useSearchParams();
   const presetCategory = params.get("category") ?? "";
   const presetTag = (params.get("tag") ?? "").trim().replace(/^#/, "");

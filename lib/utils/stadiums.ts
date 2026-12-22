@@ -5,7 +5,14 @@ import { findTeam, TEAMS, type TeamCode } from "@/lib/utils/teams";
  * city는 teams.ts의 stadium 값과 같아야 팀과 이어진다.
  */
 export const STADIUMS = [
-  { id: "jamsil", city: "잠실", name: "잠실야구장" },
+  // 2027시즌부터 LG·두산의 홈. id와 city는 URL·팀 연결·짧은 표기 때문에 "잠실" 그대로 둔다.
+  // 카카오에서 name으로 찾으면 단지 전체(잠실종합운동장)가 나와서 지도 검색어를 따로 둔다.
+  {
+    id: "jamsil",
+    city: "잠실",
+    name: "서울올림픽주경기장",
+    mapQuery: "잠실올림픽주경기장",
+  },
   { id: "gocheok", city: "고척", name: "고척 스카이돔" },
   { id: "incheon", city: "인천", name: "인천SSG랜더스필드" },
   { id: "suwon", city: "수원", name: "수원 KT 위즈 파크" },
@@ -32,7 +39,12 @@ export function getStadiumTeams(stadium: Stadium) {
   return TEAMS.filter((team) => team.stadium === stadium.city);
 }
 
+/** 카카오에서 구장을 찾는 검색어. 이름과 다르게 찾아야 하는 구장만 mapQuery를 둔다. */
+export function getMapQuery(stadium: Stadium): string {
+  return "mapQuery" in stadium ? stadium.mapQuery : stadium.name;
+}
+
 /** 카카오맵 앱·웹에서 구장을 열어 길찾기 등을 할 수 있게 한다. 페이지의 지도가 안 뜰 때의 대체이기도 하다. */
 export function getMapLink(stadium: Stadium) {
-  return `https://map.kakao.com/link/search/${encodeURIComponent(stadium.name)}`;
+  return `https://map.kakao.com/link/search/${encodeURIComponent(getMapQuery(stadium))}`;
 }

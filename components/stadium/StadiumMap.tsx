@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { STADIUM_SPOTS } from "@/lib/stadium/spots";
 
 // 카카오맵 SDK는 타입 패키지가 없어 쓰는 부분만 최소로 적는다.
 type LatLng = unknown;
@@ -11,9 +12,16 @@ type KakaoMaps = {
   Map: new (
     el: HTMLElement,
     options: { center: LatLng; level: number },
-  ) => { panTo: (point: LatLng) => void; setBounds: (b: unknown) => void };
+  ) => {
+    setCenter: (point: LatLng) => void;
+    setLevel: (level: number) => void;
+    setBounds: (b: unknown) => void;
+  };
   Marker: new (options: { map: unknown; position: LatLng; title?: string }) => {
     setMap: (map: unknown) => void;
+  };
+  event: {
+    addListener: (target: unknown, type: string, handler: () => void) => void;
   };
   services: {
     Places: new () => {
@@ -38,6 +46,8 @@ type KakaoPlace = {
   category_name: string;
   distance: string;
   place_url: string;
+  address_name: string;
+  road_address_name: string;
   x: string;
   y: string;
 };
@@ -65,8 +75,40 @@ const SURROUND_OFFSETS = [
 type Place = KakaoPlace & { meters: number };
 type Tab = "inside" | "outside";
 
+/**
+ * 구장 안 매장의 층·위치. 카카오 검색 API는 층을 주지 않아 보정 표(lib/stadium/spots.ts)를
+ * 먼저 보고, 표에 없으면 매장 이름에 적힌 말(예: "버터우드커피 3층 3루")로 대신한다.
+ */
+const FLOOR_RE = /((?:지하\s?|B)?\d+)층/;
+const SIDE_RE = /([13]루|외야|중앙)/;
+
+/** 층 이름("3층", "B1층"). 알 수 없으면 빈 문자열. 지하는 B로 통일한다. */
+function floorOf(place: KakaoPlace) {
+  const listed = STADIUM_SPOTS[place.id]?.floor;
+  if (listed) return listed;
+  const raw = place.place_name.match(FLOOR_RE)?.[1];
+  return raw ? `${raw.replace(/\s/g, "").replace("지하", "B")}층` : "";
+}
+
+/** 층 정렬용 숫자. 지하(B)는 음수라 위층보다 앞에 온다. */
+function floorOrder(floor: string) {
+  const n = parseInt(floor.replace(/\D/g, ""), 10);
+  return floor.startsWith("B") ? -n : n;
+}
+
+function stadiumSpot(place: KakaoPlace) {
+  const side =
+    STADIUM_SPOTS[place.id]?.side || place.place_name.match(SIDE_RE)?.[1];
+  return [floorOf(place), side].filter(Boolean).join(" · ");
+}
+
 /** 두 좌표 사이 거리(미터). */
-function distanceMeters(lat1: number, lng1: number, lat2: number, lng2: number) {
+function distanceMeters(
+  lat1: number,
+  lng1: number,
+  lat2: number,
+  lng2: number,
+) {
   const rad = Math.PI / 180;
   const a =
     Math.sin(((lat2 - lat1) * rad) / 2) ** 2 +
@@ -78,7 +120,8 @@ function distanceMeters(lat1: number, lng1: number, lat2: number, lng2: number) 
 
 function loadSdk(key: string): Promise<KakaoMaps> {
   return new Promise((resolve, reject) => {
-    const ready = () => window.kakao!.maps.load(() => resolve(window.kakao!.maps));
+    const ready = () =>
+      window.kakao!.maps.load(() => resolve(window.kakao!.maps));
 
     if (window.kakao?.maps) return ready();
 
@@ -106,13 +149,18 @@ function loadSdk(key: string): Promise<KakaoMaps> {
 export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
   const key = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY;
   const mapEl = useRef<HTMLDivElement>(null);
-  const panTo = useRef<(place: KakaoPlace) => void>(() => {});
-  const showMarkers = useRef<(list: Place[]) => void>(() => {});
+  const showMarkers = useRef<(list: Place[], focusId: string) => void>(
+    () => {},
+  );
+  // 지도의 마커를 누르면 목록의 같은 항목을 선택하고 화면에 보이게 한다.
+  const onMarkerClick = useRef<(id: string) => void>(() => {});
   const [places, setPlaces] = useState<Place[]>([]);
   const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [tab, setTab] = useState<Tab>("inside");
+  const [floor, setFloor] = useState("");
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!key || !mapEl.current) return;
@@ -152,20 +200,33 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
         const center = new maps.LatLng(lat, lng);
         const map = new maps.Map(mapEl.current, { center, level: 4 });
         new maps.Marker({ map, position: center, title: stadiumName });
-        panTo.current = (place) =>
-          map.panTo(new maps.LatLng(Number(place.y), Number(place.x)));
 
         let markers: { setMap: (map: unknown) => void }[] = [];
-        showMarkers.current = (list) => {
+        showMarkers.current = (list, focusId) => {
           markers.forEach((marker) => marker.setMap(null));
           const bounds = new maps.LatLngBounds();
           bounds.extend(center);
-          markers = list.map((place) => {
+          // 매장을 고르면 그 매장 하나만 크게 보여 준다. 고르지 않으면 전부 보여 준다.
+          const focus = list.find((place) => place.id === focusId);
+          markers = (focus ? [focus] : list).map((place) => {
             const position = new maps.LatLng(Number(place.y), Number(place.x));
             bounds.extend(position);
-            return new maps.Marker({ map, position, title: place.place_name });
+            const marker = new maps.Marker({
+              map,
+              position,
+              title: place.place_name,
+            });
+            maps.event.addListener(marker, "click", () =>
+              onMarkerClick.current(place.id),
+            );
+            return marker;
           });
-          map.setBounds(bounds);
+          if (focus) {
+            map.setCenter(new maps.LatLng(Number(focus.y), Number(focus.x)));
+            map.setLevel(2);
+          } else {
+            map.setBounds(bounds);
+          }
         };
 
         const byId = new Map<string, Place>();
@@ -173,7 +234,12 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
           for (const place of data) {
             byId.set(place.id, {
               ...place,
-              meters: distanceMeters(lat, lng, Number(place.y), Number(place.x)),
+              meters: distanceMeters(
+                lat,
+                lng,
+                Number(place.y),
+                Number(place.x),
+              ),
             });
           }
           if (!cancelled) {
@@ -218,12 +284,36 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
 
   const inside = places.filter((place) => place.meters <= INSIDE_METERS);
   const outside = places.filter((place) => place.meters > INSIDE_METERS);
-  const current = tab === "inside" ? inside : outside;
+  // 구장 내부에서는 층으로 거를 수 있다. 층을 알 수 없는 매장은 "전체"에서만 보인다.
+  const floors = [...new Set(inside.map(floorOf).filter(Boolean))].sort(
+    (a, b) => floorOrder(a) - floorOrder(b),
+  );
+  const current =
+    tab === "outside"
+      ? outside
+      : floor
+        ? inside.filter((place) => floorOf(place) === floor)
+        : inside;
 
-  // 탭이 바뀌거나 결과가 늘면 지도의 마커를 현재 탭 것으로 바꾼다.
+  // 탭·결과·선택이 바뀌면 지도의 마커를 다시 그린다.
   useEffect(() => {
-    showMarkers.current(current);
-  }, [tab, places]); // eslint-disable-line react-hooks/exhaustive-deps
+    showMarkers.current(current, selected);
+  }, [tab, places, selected, floor]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    onMarkerClick.current = (id) => {
+      const index = current.findIndex((place) => place.id === id);
+      if (index < 0) return;
+      setSelected(id);
+      if (index >= PREVIEW_COUNT) setExpanded(true);
+      // 펼쳐진 뒤에 그려진 항목으로 스크롤한다.
+      requestAnimationFrame(() =>
+        document
+          .getElementById(`place-${id}`)
+          ?.scrollIntoView({ block: "nearest", behavior: "smooth" }),
+      );
+    };
+  });
 
   if (!key || failed) return null;
 
@@ -234,6 +324,7 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
       aria-selected={tab === value}
       onClick={() => {
         setTab(value);
+        setFloor("");
         setExpanded(false);
         setSelected("");
       }}
@@ -252,15 +343,57 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="tablist" className="flex rounded-full bg-[#e8eaee] p-0.5">
-        {tabButton("inside", "구장 내부", inside.length)}
-        {tabButton("outside", "구장 주변", outside.length)}
+      {/* 탭과 지도는 상단바(56px) 아래에 붙어, 목록을 내려도 계속 보인다. */}
+      <div className="sticky top-14 z-30 -mx-4 flex flex-col gap-2 bg-[#f5f6f8] px-4 py-2 md:-mx-6 md:px-6">
+        <div role="tablist" className="flex rounded-full bg-[#e8eaee] p-0.5">
+          {tabButton("inside", "구장 내부", inside.length)}
+          {tabButton("outside", "구장 주변", outside.length)}
+        </div>
+        {tab === "inside" && floors.length > 1 && (
+          <div
+            role="tablist"
+            aria-label="층"
+            className="-mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:px-0 [scrollbar-width:none]"
+          >
+            {["", ...floors].map((value) => (
+              <button
+                key={value || "all"}
+                type="button"
+                role="tab"
+                aria-selected={floor === value}
+                onClick={() => {
+                  setFloor(value);
+                  setExpanded(false);
+                  setSelected("");
+                }}
+                className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${
+                  floor === value
+                    ? "border-signature bg-signature text-white"
+                    : "border-[#d4d4d4] bg-white text-[#6b7684]"
+                }`}
+              >
+                {value || "전체 층"}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="relative">
+          <div
+            ref={mapEl}
+            className="h-[32vh] min-h-40 max-h-64 w-full rounded-xl border border-[#d4d4d4] bg-[#f5f5f5]"
+            aria-label={`${stadiumName} 지도`}
+          />
+          {selected && (
+            <button
+              type="button"
+              onClick={() => setSelected("")}
+              className="absolute right-2 top-2 z-10 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#333333] shadow"
+            >
+              전체 보기
+            </button>
+          )}
+        </div>
       </div>
-      <div
-        ref={mapEl}
-        className="h-64 w-full rounded-xl border border-[#d4d4d4] bg-[#f5f5f5]"
-        aria-label={`${stadiumName} 지도`}
-      />
       {places.length > 0 && current.length === 0 && (
         <p className="rounded-xl border border-[#e5e5e5] bg-white px-4 py-6 text-center text-sm text-[#737373]">
           {tab === "inside"
@@ -270,41 +403,75 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
       )}
       {current.length > 0 && (
         <ul className="flex flex-col divide-y divide-[#e5e5e5] overflow-hidden rounded-xl border border-[#e5e5e5] bg-white">
-          {(expanded ? current : current.slice(0, PREVIEW_COUNT)).map((place) => (
-            <li key={place.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelected(place.id);
-                  panTo.current(place);
-                }}
-                className={`flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left ${
-                  selected === place.id ? "bg-[#f5f5f5]" : ""
-                }`}
+          {(expanded ? current : current.slice(0, PREVIEW_COUNT)).map(
+            (place) => (
+              <li
+                key={place.id}
+                id={`place-${place.id}`}
+                className="scroll-mt-96"
               >
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-sm font-semibold">
-                    {place.place_name}
-                  </span>
-                  <span className="truncate text-xs text-[#737373]">
-                    {place.category_name.split(" > ").slice(-1)[0]}
-                    {tab === "outside" && ` · ${place.meters}m`}
-                  </span>
-                </span>
-                <a
-                  href={place.place_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="shrink-0 text-xs text-[#737373] underline"
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelected(selected === place.id ? "" : place.id);
+                  }}
+                  className={`flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left ${
+                    selected === place.id ? "bg-[#f5f5f5]" : ""
+                  }`}
                 >
-                  상세
-                </a>
-              </button>
-            </li>
-          ))}
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate text-sm font-semibold">
+                      {place.place_name}
+                    </span>
+                    {process.env.NODE_ENV === "development" && (
+                      <span className="text-[10px] text-[#d33]">
+                        ID {place.id}
+                      </span>
+                    )}
+                    <span className="truncate text-xs text-[#737373]">
+                      {place.category_name.split(" > ").slice(-1)[0]}
+                      {tab === "outside"
+                        ? ` · ${place.meters}m`
+                        : stadiumSpot(place) && ` · ${stadiumSpot(place)}`}
+                    </span>
+                  </span>
+                  <a
+                    href={place.place_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="shrink-0 text-xs text-[#737373] underline"
+                  >
+                    상세
+                  </a>
+                </button>
+              </li>
+            ),
+          )}
         </ul>
       )}
+      {process.env.NODE_ENV === "development" &&
+        tab === "inside" &&
+        inside.length > 0 && (
+          <button
+            type="button"
+            onClick={async () => {
+              // 개발용: lib/stadium/spots.ts에 붙여 넣을 줄을 만든다. 층·위치는 사람이 채운다.
+              const lines = inside.map(
+                (place) =>
+                  `  "${place.id}": { floor: "", side: "" }, // ${place.place_name}`,
+              );
+              await navigator.clipboard.writeText(lines.join("\n"));
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            }}
+            className="w-full rounded-xl border border-dashed border-[#d33] py-2.5 text-xs font-semibold text-[#d33]"
+          >
+            {copied
+              ? "복사됨"
+              : `[개발용] 구장 내부 ${inside.length}곳 ID 복사`}
+          </button>
+        )}
       {current.length > PREVIEW_COUNT && (
         <button
           type="button"
