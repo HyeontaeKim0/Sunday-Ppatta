@@ -341,12 +341,21 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
       mounted.current = true;
       return;
     }
-    const list = listRef.current;
-    const bar = barRef.current;
-    if (!list || !bar) return;
-    const gap =
-      list.getBoundingClientRect().top - bar.getBoundingClientRect().bottom;
-    if (gap < 0) window.scrollBy({ top: gap - 8, behavior: "smooth" });
+    // 목록이 짧아지면 브라우저가 스크롤 위치를 따로 보정하므로, 그 뒤에 두 번 맞춘다.
+    const align = () => {
+      const list = listRef.current;
+      const bar = barRef.current;
+      if (!list || !bar) return;
+      const gap =
+        list.getBoundingClientRect().top - bar.getBoundingClientRect().bottom;
+      if (gap < 0) window.scrollBy({ top: gap - 8, behavior: "instant" });
+    };
+    const frame = requestAnimationFrame(align);
+    const timer = setTimeout(align, 150);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
   }, [floor, tab]);
 
   if (!key || failed) return null;
