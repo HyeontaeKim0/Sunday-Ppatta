@@ -68,7 +68,7 @@ export default function BoardCard({
       )}
 
       {/* 하단: 작성자 + 날짜 + 조회/댓글 */}
-      <div className="flex items-center justify-between text-xs text-[#737373] border-t border-neutral-200 pt-3">
+      <div className="flex items-center justify-between text-xs text-[#737373] pt-1">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-[#555555]">
             {post.author.displayName}

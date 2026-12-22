@@ -4,6 +4,7 @@ import { BOARD_FILTER_LABELS, HOT_FILTER } from "@/lib/utils/BoardCategories";
 
 import CreatePostButton from "@/components/board/createPost/Button";
 import BoardSideFilters from "@/components/board/sideFilters/SideFilters";
+import StadiumFilter from "@/components/board/sideFilters/StadiumFilter";
 import BoardCard from "@/components/board/boardCard/BoardCard";
 import { getBoardPosts, getHotBoardPosts } from "@/lib/services/boardService";
 import { presentBoardPosts } from "@/lib/utils/boardPresenter";
@@ -21,9 +22,9 @@ export const metadata: Metadata = {
 export default async function BoardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string; tag?: string }>;
 }) {
-  const { category } = await searchParams;
+  const { category, tag } = await searchParams;
 
   const viewerId = (await auth())?.user?.id;
   const [rawPosts, rawHotPosts] = await Promise.all([
@@ -33,11 +34,16 @@ export default async function BoardPage({
   const allPosts = presentBoardPosts(rawPosts);
   const hotPosts = presentBoardPosts(rawHotPosts);
   const isHot = category === HOT_FILTER;
-  const filteredPosts = isHot
+  const byCategory = isHot
     ? hotPosts
     : category
       ? allPosts.filter((p) => p.category === category)
       : allPosts;
+  // 구장 필터(태그)는 구장먹거리에서만 쓴다.
+  const filteredPosts =
+    category === "food" && tag
+      ? byCategory.filter((p) => p.tags.includes(tag))
+      : byCategory;
 
   const categories = allPosts.reduce(
     (acc, p) => {
@@ -112,18 +118,29 @@ export default async function BoardPage({
             </span> */}
           </div>
 
+          {category === "food" && (
+            <Suspense>
+              <StadiumFilter />
+            </Suspense>
+          )}
+
           {/* 게시글 목록 */}
           <div className="flex flex-col gap-3">
             {filteredPosts.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 text-[#737373]">
-                <span className="text-4xl mb-4">📭</span>
                 <p className="text-lg font-bold mb-1">
-                  {isHot ? "아직 인기 게시글이 없어요" : "아직 게시글이 없어요"}
+                  {isHot
+                    ? "아직 인기 게시글이 없어요"
+                    : category === "food" && tag
+                      ? "이 구장 후기가 아직 없어요"
+                      : "아직 게시글이 없어요"}
                 </p>
                 <p className="text-sm">
                   {isHot
                     ? "게시판에서 글을 읽어보면 순위가 올라가요!"
-                    : "첫 번째 글을 작성해보세요!"}
+                    : category === "food" && tag
+                      ? "먹어 본 음식을 첫 후기로 남겨 보세요!"
+                      : "첫 번째 글을 작성해보세요!"}
                 </p>
               </div>
             ) : (

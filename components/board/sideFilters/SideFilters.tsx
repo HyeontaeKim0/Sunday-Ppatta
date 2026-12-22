@@ -49,7 +49,7 @@ export default function BoardSideFilters({
         >
           전체
         </button>
-        {Object.entries(categories).map(([category, count]) => {
+        {Object.keys(categories).map((category) => {
           const isActive = activeCategory === category;
           return (
             <button
@@ -62,7 +62,6 @@ export default function BoardSideFilters({
               }`}
             >
               {BOARD_FILTER_LABELS[category] ?? category}
-              <span className="ml-1 opacity-60">{count}</span>
             </button>
           );
         })}
