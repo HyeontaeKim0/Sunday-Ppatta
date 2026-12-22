@@ -16,7 +16,7 @@ export default function HomeSwitch({
   return (
     <div
       role="tablist"
-      className={`flex rounded-full bg-[#e8eaee] p-1 ${className}`}
+      className={`flex rounded-full bg-[#e8eaee] p-0.5 ${className}`}
     >
       {TABS.map((tab) => {
         const active = tab.href === current;
@@ -26,7 +26,7 @@ export default function HomeSwitch({
             href={tab.href}
             role="tab"
             aria-selected={active}
-            className={`flex-1 rounded-full py-1.5 text-center text-sm font-semibold transition-colors ${
+            className={`flex-1 rounded-full py-1 text-center text-[13px] font-semibold transition-colors ${
               active
                 ? "bg-white text-signature shadow-sm"
                 : "text-[#6b7684] hover:text-[#191f28]"

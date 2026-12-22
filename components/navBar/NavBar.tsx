@@ -26,7 +26,7 @@ export default function NavBar() {
             {(pathname === "/home" || pathname === "/standings") && (
               <HomeSwitch
                 current={pathname}
-                className="w-40 md:hidden"
+                className="w-32 md:hidden"
               />
             )}
             {/* 모바일: 캘린더 외의 탭은 지금 위치를 왼쪽에 적는다. */}
