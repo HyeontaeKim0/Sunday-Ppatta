@@ -129,13 +129,18 @@ export default function GameCalendar({
               type="button"
               disabled={!dayGame}
               onClick={() => setSelected(date)}
-              className={`flex flex-col items-center gap-1 bg-white min-h-16 py-1.5 ${
+              className={`relative flex flex-col items-center gap-1 bg-white min-h-16 py-1.5 ${
                 dayGame ? "cursor-pointer" : ""
-              } ${date === selected ? "outline-2 -outline-offset-2" : ""}`}
-              style={
-                date === selected ? { outlineColor: mine.color } : undefined
-              }
+              }`}
             >
+              {/* 선택 표시는 칸 안쪽에 둥글게 그려, 달력 바깥 모서리에 잘리지 않게 한다. */}
+              {date === selected && (
+                <span
+                  aria-hidden
+                  style={{ borderColor: mine.color }}
+                  className="pointer-events-none absolute inset-[3px] rounded-lg border-2"
+                />
+              )}
               <span
                 className={`text-xs ${
                   date === today

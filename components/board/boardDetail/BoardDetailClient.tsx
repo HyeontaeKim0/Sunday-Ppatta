@@ -213,20 +213,21 @@ export default function BoardDetailClient({
         </div>
 
         {/* 작성자 정보 + 메타 */}
-        <div className="flex items-center justify-between text-xs text-[#737373] border-b border-neutral-200 pb-5">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between gap-3 text-xs text-[#737373] border-b border-neutral-200 pb-5">
+          <div className="flex min-w-0 items-center gap-2.5">
             <ProfileAvatar
               team={post.author.team}
               size={36}
               isOperator={post.author.role === "ADMIN"}
             />
-            <span className="font-semibold text-[#555555]">
-              {post.author.displayName}
-            </span>
-            <span>·</span>
-            <span>{formatDate(post.createdAt)}</span>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <span className="truncate text-sm font-semibold text-[#333333]">
+                {post.author.displayName}
+              </span>
+              <span>{formatDate(post.createdAt)}</span>
+            </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             <span className="flex items-center gap-1">
               <svg
                 width="13"
@@ -284,7 +285,7 @@ export default function BoardDetailClient({
           isSelected={isLiked}
           onPress={handleToggleLike}
           isDisabled={isLikePending}
-          className="flex items-center gap-1 transition-colors isDisabled:opacity-50 cursor-pointer text-red-500"
+          className="flex items-center gap-1.5 rounded-lg border border-[#e5e5e5] bg-white! px-4 py-2 text-sm font-semibold text-[#111111] hover:bg-[#f5f5f5]! transition-colors disabled:opacity-50 cursor-pointer"
           aria-label={isLiked ? "좋아요 취소" : "좋아요"}
         >
           <svg

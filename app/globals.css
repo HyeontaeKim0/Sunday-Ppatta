@@ -22,15 +22,15 @@
   --color-foreground: var(--foreground);
   --color-signature: var(--brand);
   --color-text-signature: #191f28;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-title: var(--font-heading), var(--font-sans), sans-serif;
+  --font-sans: var(--font-pretendard), -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-title: var(--font-heading), var(--font-sans);
 }
 
 body {
   background: var(--page);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* 수평 스크롤 컨테이너에서 스크롤바 숨김 */

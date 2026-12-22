@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Black_Han_Sans, Geist, Geist_Mono } from "next/font/google";
+import { Black_Han_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import NavBar from "@/components/navBar/NavBar";
 import BottomNav from "@/components/navBar/BottomNav";
 import SiteFooter from "@/components/common/SiteFooter";
@@ -14,17 +15,16 @@ import "./globals.css";
 const SITE_DESCRIPTION =
   "응원하는 팀의 경기 일정과 예매 링크, 그리고 야구 커뮤니티.";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// Pretendard(SIL OFL). 자주 쓰는 한글 2,350자와 라틴 문자만 남긴 가변 글꼴이다.
+// 없는 글자는 시스템 글꼴로 대신 나온다. 원본·라이선스는 assets/fonts 참고.
+const pretendard = localFont({
+  src: "../assets/fonts/PretendardSubset.woff2",
+  variable: "--font-pretendard",
+  weight: "45 920",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-// 제목 전용 글꼴. 한글 조각은 글자가 쓰일 때만 내려받는다.
+// 제목·D-day 숫자 전용 글꼴. 한글 조각은 글자가 쓰일 때만 내려받는다.
 const headingFont = Black_Han_Sans({
   variable: "--font-heading",
   weight: "400",
@@ -89,7 +89,7 @@ export default async function RootLayout({
   return (
     <html
       lang="ko"
-      className={`${geistSans.variable} ${geistMono.variable} ${headingFont.variable} h-full antialiased`}
+      className={`${pretendard.variable} ${headingFont.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col pb-[calc(4rem+max(env(safe-area-inset-bottom),0.75rem))] md:pb-0">
         <AuthSessionProvider session={session}>
