@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const posts = await getBoardPosts(category);
+    const posts = await getBoardPosts(category, undefined, session.user.id);
     return NextResponse.json(presentBoardPosts(posts));
   } catch {
     return NextResponse.json(

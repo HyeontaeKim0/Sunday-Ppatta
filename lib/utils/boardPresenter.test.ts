@@ -124,6 +124,27 @@ describe("presentBoardComments", () => {
     expect(json).not.toContain("authorId");
   });
 
+  it("차단한 사용자의 댓글은 그 아래 답글까지 함께 가린다", () => {
+    const tree = [
+      comment("c1", AUTHOR_ID, [comment("c2", OTHER_ID)]),
+      comment("c3", OTHER_ID, [comment("c4", OTHER_ID)]),
+    ];
+
+    const result = presentBoardComments(tree, {
+      ...context,
+      blockedIds: new Set([AUTHOR_ID]),
+    });
+
+    expect(result.map((c) => c.id)).toEqual(["c3"]);
+    expect(JSON.stringify(result)).not.toContain('"c2"');
+  });
+
+  it("차단 목록이 없으면 모든 댓글을 그대로 보여준다", () => {
+    const tree = [comment("c1", AUTHOR_ID), comment("c2", OTHER_ID)];
+
+    expect(presentBoardComments(tree, context)).toHaveLength(2);
+  });
+
   it("isMine, isPostAuthor, isLiked를 서버에서 계산한다", () => {
     const [top] = presentBoardComments(
       [comment("c1", AUTHOR_ID, [comment("c2", OTHER_ID)])],

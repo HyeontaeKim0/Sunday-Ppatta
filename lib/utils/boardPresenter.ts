@@ -34,9 +34,10 @@ type RawPost = {
 };
 
 /** 게시글 한 건 변환: authorId·author.id 제거, displayName / isMine 추가 */
-export function presentBoardPost<
-  T extends RawPost,
->(post: T, viewerId?: string) {
+export function presentBoardPost<T extends RawPost>(
+  post: T,
+  viewerId?: string,
+) {
   // authorId는 응답에 포함되지 않도록 분리해서 버린다.
   const { authorId, author, authorTeam, ...rest } = post;
   return {
@@ -46,9 +47,10 @@ export function presentBoardPost<
   };
 }
 
-export function presentBoardPosts<
-  T extends RawPost,
->(posts: T[], viewerId?: string) {
+export function presentBoardPosts<T extends RawPost>(
+  posts: T[],
+  viewerId?: string,
+) {
   return posts.map((post) => presentBoardPost(post, viewerId));
 }
 
@@ -82,20 +84,25 @@ export function presentBoardComments(
     viewerId?: string;
     postAuthorId: string;
     likedIds: Set<string>;
+    /** 보는 사람이 차단한 사용자 id. 이들의 댓글은 답글째로 가린다. */
+    blockedIds?: ReadonlySet<string>;
   },
 ): BoardComment[] {
-  return comments.filter(isFullComment).map((comment) => ({
-    id: comment.id,
-    content: comment.content,
-    createdAt: comment.createdAt,
-    parentId: comment.parentId,
-    depth: comment.depth,
-    commentLikeCount: comment.commentLikeCount ?? 0,
-    isLiked: context.likedIds.has(comment.id),
-    author: toPublicAuthor(comment.author, comment.authorTeam),
-    isMine:
-      context.viewerId !== undefined && context.viewerId === comment.authorId,
-    isPostAuthor: comment.authorId === context.postAuthorId,
-    replies: presentBoardComments(comment.replies ?? [], context),
-  }));
+  return comments
+    .filter(isFullComment)
+    .filter((comment) => !context.blockedIds?.has(comment.authorId))
+    .map((comment) => ({
+      id: comment.id,
+      content: comment.content,
+      createdAt: comment.createdAt,
+      parentId: comment.parentId,
+      depth: comment.depth,
+      commentLikeCount: comment.commentLikeCount ?? 0,
+      isLiked: context.likedIds.has(comment.id),
+      author: toPublicAuthor(comment.author, comment.authorTeam),
+      isMine:
+        context.viewerId !== undefined && context.viewerId === comment.authorId,
+      isPostAuthor: comment.authorId === context.postAuthorId,
+      replies: presentBoardComments(comment.replies ?? [], context),
+    }));
 }

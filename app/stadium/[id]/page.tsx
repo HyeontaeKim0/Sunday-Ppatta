@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import BoardCard from "@/components/board/boardCard/BoardCard";
 import CreatePostButton from "@/components/board/createPost/Button";
 import StadiumMap from "@/components/stadium/StadiumMap";
+import { auth } from "@/auth";
 import { getBoardPosts } from "@/lib/services/boardService";
 import { presentBoardPosts } from "@/lib/utils/boardPresenter";
 import { findStadium, getMapLink, getStadiumTeams } from "@/lib/utils/stadiums";
@@ -35,7 +36,10 @@ export default async function StadiumPage({
   if (!stadium) notFound();
 
   const teams = getStadiumTeams(stadium);
-  const posts = presentBoardPosts(await getBoardPosts(undefined, stadium.name));
+  const viewerId = (await auth())?.user?.id;
+  const posts = presentBoardPosts(
+    await getBoardPosts(undefined, stadium.name, viewerId),
+  );
   const writeHref = `/board/create?category=food&tag=${encodeURIComponent(stadium.name)}`;
 
   return (

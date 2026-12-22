@@ -14,6 +14,7 @@ import {
 } from "@/lib/services/boardService";
 import { presentBoardPosts } from "@/lib/utils/boardPresenter";
 import type { Metadata } from "next";
+import { auth } from "@/auth";
 
 export const metadata: Metadata = {
   title: "커뮤니티",
@@ -31,9 +32,10 @@ export default async function BoardPage({
 }) {
   const { category } = await searchParams;
 
+  const viewerId = (await auth())?.user?.id;
   const [rawPosts, rawHotPosts] = await Promise.all([
-    getBoardPosts(),
-    getHotBoardPosts(),
+    getBoardPosts(undefined, undefined, viewerId),
+    getHotBoardPosts(undefined, viewerId),
   ]);
   const allPosts = presentBoardPosts(rawPosts);
   const hotPosts = presentBoardPosts(rawHotPosts);

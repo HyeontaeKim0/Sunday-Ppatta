@@ -1,5 +1,6 @@
 "use client";
 
+import ReportBlockButton from "@/components/moderation/ReportBlockButton";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { BoardComment } from "@/lib/types/BoardData";
@@ -216,6 +217,12 @@ function CommentItem({
                 >
                   {showReplyForm ? "취소" : "답글"}
                 </button>
+              )}
+              {!comment.isMine && (
+                <ReportBlockButton
+                  commentId={comment.id}
+                  currentUserId={currentUserId}
+                />
               )}
               {comment.isMine && (
                 <button

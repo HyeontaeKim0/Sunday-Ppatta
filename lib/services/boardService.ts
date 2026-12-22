@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { CreateBoardPostRequest } from "@/lib/types/BoardData";
+import { notBlockedBy } from "@/lib/utils/blockFilter";
 import { getTodayKST } from "@/lib/utils/kstDate";
 import {
   buildAnonymousViewerKey,
@@ -17,15 +18,18 @@ export type BoardCommentLikeResult = {
   commentLikeCount: number;
 };
 
-export async function getBoardPosts(category?: string, tag?: string) {
+/** viewerId를 주면 그 사람이 차단한 사용자의 글은 뺀다. */
+export async function getBoardPosts(
+  category?: string,
+  tag?: string,
+  viewerId?: string,
+) {
   return prisma.boardPost.findMany({
-    where:
-      category || tag
-        ? {
-            ...(category ? { category } : {}),
-            ...(tag ? { tags: { has: tag } } : {}),
-          }
-        : undefined,
+    where: {
+      ...(category ? { category } : {}),
+      ...(tag ? { tags: { has: tag } } : {}),
+      ...(viewerId ? { author: notBlockedBy(viewerId) } : {}),
+    },
     orderBy: { createdAt: "desc" },
     include: {
       author: { select: authorSelect },
@@ -34,7 +38,7 @@ export async function getBoardPosts(category?: string, tag?: string) {
   });
 }
 
-export async function getHotBoardPosts(limit = 50) {
+export async function getHotBoardPosts(limit = 50, viewerId?: string) {
   const viewedOn = getTodayKST();
 
   const groups = await prisma.boardPostView.groupBy({
@@ -55,7 +59,10 @@ export async function getHotBoardPosts(limit = 50) {
   const postIds = groups.map((g) => g.postId);
 
   const posts = await prisma.boardPost.findMany({
-    where: { id: { in: postIds } },
+    where: {
+      id: { in: postIds },
+      ...(viewerId ? { author: notBlockedBy(viewerId) } : {}),
+    },
     include: {
       author: { select: authorSelect },
       _count: { select: { comments: true } },

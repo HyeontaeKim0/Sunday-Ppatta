@@ -26,6 +26,7 @@ export default async function AdminLayout({
           <AdminNavItem href="/admin/users" label="유저 관리" />
           <AdminNavItem href="/admin/posts" label="게시글 관리" />
           <AdminNavItem href="/admin/posts/create" label="공지 작성" />
+          <AdminNavItem href="/admin/reports" label="신고 관리" />
           <AdminNavItem href="/admin/meetings" label="모임 관리" />
         </nav>
         <div className="mt-auto pt-6 border-t border-neutral-200">
@@ -45,6 +46,7 @@ export default async function AdminLayout({
           <MobileNavItem href="/admin/users" label="유저" />
           <MobileNavItem href="/admin/posts" label="게시글" />
           <MobileNavItem href="/admin/posts/create" label="공지" />
+          <MobileNavItem href="/admin/reports" label="신고" />
           <MobileNavItem href="/admin/meetings" label="모임" />
           <Link
             href="/board"

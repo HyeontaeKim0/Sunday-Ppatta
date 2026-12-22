@@ -1,4 +1,5 @@
 import { getPrisma } from "@/lib/prisma";
+import { notBlockedBy } from "@/lib/utils/blockFilter";
 import { getDisplayName } from "@/lib/utils/anonymousName";
 import type {
   NotificationItem,
@@ -109,7 +110,7 @@ export async function getNotificationsForUser(
   limit = 30,
 ): Promise<NotificationItem[]> {
   const notifications = await getPrisma().notification.findMany({
-    where: { userId, readAt: null },
+    where: { userId, readAt: null, actor: notBlockedBy(userId) },
     orderBy: { createdAt: "desc" },
     take: limit,
     include: notificationInclude,
@@ -122,7 +123,7 @@ export async function getUnreadNotificationCount(
   userId: string,
 ): Promise<number> {
   return getPrisma().notification.count({
-    where: { userId, readAt: null },
+    where: { userId, readAt: null, actor: notBlockedBy(userId) },
   });
 }
 

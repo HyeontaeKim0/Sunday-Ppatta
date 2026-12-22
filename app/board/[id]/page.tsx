@@ -12,6 +12,7 @@ import { auth } from "@/auth";
 import BoardDetailClient from "@/components/board/boardDetail/BoardDetailClient";
 import CommentSection from "@/components/board/boardDetail/CommentSection";
 import Link from "next/link";
+import { getBlockedUserIds } from "@/lib/services/moderationService";
 import { getOgCloudinaryUrl } from "@/lib/utils/cloudinary";
 import { OG_SIZE } from "@/lib/og/size";
 import { notFound } from "next/navigation";
@@ -79,12 +80,35 @@ export default async function BoardDetailPage({
       ])
     : [false, new Set<string>()];
 
+  const blockedIds = new Set(
+    currentUserId ? await getBlockedUserIds(currentUserId) : [],
+  );
+  // 차단한 사용자의 글은 내용을 보여주지 않는다.
+  if (blockedIds.has(post.authorId)) {
+    return (
+      <div className="flex flex-1 font-sans w-full">
+        <div className="flex flex-col items-center gap-4 w-full max-w-3xl mx-auto px-4 py-16 text-center">
+          <p className="text-base font-bold text-[#111111]">
+            차단한 사용자의 글이에요
+          </p>
+          <p className="text-sm text-[#737373]">
+            마이페이지의 “차단한 사용자”에서 해제하면 다시 볼 수 있어요.
+          </p>
+          <Link href="/board" className="text-sm underline">
+            게시판으로 돌아가기
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   // 브라우저로 내려가기 전에 작성자 식별 값(id, authorId)을 제거하고 표시용 값만 계산한다.
   const { comments: rawComments, ...rawPost } = post;
   const comments = presentBoardComments(rawComments as RawBoardComment[], {
     viewerId: currentUserId,
     postAuthorId: post.authorId,
     likedIds: likedCommentIds,
+    blockedIds,
   });
   const publicPost = presentBoardPost(rawPost, currentUserId);
 

@@ -13,6 +13,7 @@ import PostImagePicker from "@/components/board/PostImagePicker";
 import PostImageGallery from "@/components/board/PostImageGallery";
 import { useAuthGate } from "@/components/board/useAuthGate";
 import formatDate from "@/lib/utils/formatDate";
+import ReportBlockButton from "@/components/moderation/ReportBlockButton";
 import ShareButton from "@/components/share/ShareButton";
 
 interface BoardDetailClientProps {
@@ -222,6 +223,12 @@ export default function BoardDetailClient({
             <span>{formatDate(post.createdAt)}</span>
           </div>
           <div className="flex items-center gap-3">
+            {!isAuthor && (
+              <ReportBlockButton
+                postId={post.id}
+                currentUserId={currentUserId}
+              />
+            )}
             <span className="flex items-center gap-1">
               <svg
                 width="13"
