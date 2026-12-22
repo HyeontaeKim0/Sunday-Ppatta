@@ -61,7 +61,7 @@ export default async function StadiumPage({
         </div>
 
         <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-bold text-[#333333]">지도에서 보기</h2>
+          {/* <h2 className="text-sm font-bold text-[#333333]">지도에서 보기</h2> */}
           <StadiumMap stadiumName={stadium.name} />
         </section>
 
