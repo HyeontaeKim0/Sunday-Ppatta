@@ -7,6 +7,7 @@ import HomeSwitch from "@/components/navBar/HomeSwitch";
 import StandingsTable from "@/components/standings/StandingsTable";
 import {
   getStandings,
+  KOREAN_SERIES_CHAMPION,
   OPENING_DAY_2027,
   parseYear,
   STANDING_YEARS,
@@ -84,11 +85,15 @@ export default async function StandingsPage({
 
         {result.status === "ok" ? (
           <>
-            <StandingsTable rows={result.rows} myTeam={team?.code} />
+            <StandingsTable
+              rows={result.rows}
+              myTeam={team?.code}
+              champion={KOREAN_SERIES_CHAMPION[year]}
+            />
             <p className="text-xs text-[#6b7684]">
               {result.updatedAt
                 ? `${formatDate(result.updatedAt)} 기준 · `
-                : `${year} 시즌 최종 · `}
+                : `${year} 정규시즌 최종 · `}
               <a
                 href={STANDINGS_ATTRIBUTION.url}
                 target="_blank"
@@ -98,6 +103,12 @@ export default async function StandingsPage({
                 {STANDINGS_ATTRIBUTION.text}
               </a>
             </p>
+            {KOREAN_SERIES_CHAMPION[year] && (
+              <p className="text-xs text-[#6b7684]">
+                왕관은 {year} 한국시리즈 우승팀이에요. 순위는 정규시즌 기록
+                순서예요.
+              </p>
+            )}
           </>
         ) : result.status === "before-season" ? (
           <div className="flex flex-col items-center gap-1 rounded-xl border border-[#e8eaee] bg-white px-4 py-14 text-center">

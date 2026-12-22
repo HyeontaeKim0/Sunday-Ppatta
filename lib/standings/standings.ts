@@ -13,6 +13,14 @@ export type StandingRow = {
 export const STANDING_YEARS = [2026, 2027] as const;
 export type StandingYear = (typeof STANDING_YEARS)[number];
 
+/**
+ * 한국시리즈 우승팀. 승률로 알 수 없는 정보라 시즌이 끝나면 한 줄 추가한다.
+ * 순위표의 순서는 정규시즌 기록(승률)이고, 우승팀 줄에는 왕관만 붙인다.
+ */
+export const KOREAN_SERIES_CHAMPION: Partial<Record<StandingYear, TeamCode>> = {
+  2026: "samsung",
+};
+
 /** 개막 전 안내에 쓰는 개막일 */
 export const OPENING_DAY_2027 = "3월 20일";
 

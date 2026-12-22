@@ -1,3 +1,4 @@
+import { Crown } from "lucide-react";
 import TeamMark from "@/components/team/TeamMark";
 import {
   gamesBehind,
@@ -9,9 +10,12 @@ import { findTeam } from "@/lib/utils/teams";
 export default function StandingsTable({
   rows,
   myTeam,
+  champion,
 }: {
   rows: StandingRow[];
   myTeam?: string;
+  /** 한국시리즈 우승팀. 팀 이름 옆에 왕관을 붙인다. */
+  champion?: string;
 }) {
   const leader = rows[0];
 
@@ -63,6 +67,14 @@ export default function StandingsTable({
                     <span className="whitespace-nowrap font-semibold">
                       {team.short}
                     </span>
+                    {team.code === champion && (
+                      <Crown
+                        size={14}
+                        aria-label="한국시리즈 우승"
+                        className="shrink-0 text-[#d99a00]"
+                        fill="currentColor"
+                      />
+                    )}
                   </span>
                 </td>
                 <td className="py-2.5 text-center tabular-nums">{row.wins}</td>
