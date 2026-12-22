@@ -29,14 +29,6 @@ export default async function StadiumListPage() {
   return (
     <div className="flex flex-1 font-sans w-full">
       <div className="flex flex-col gap-4 w-full max-w-3xl mx-auto px-4 py-5 md:py-10 md:px-6">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-xl md:text-2xl text-text-signature font-title font-normal">
-            구장
-          </h1>
-          <p className="text-sm text-[#737373]">
-            지도와 주변 맛집, 팬들이 남긴 먹거리 후기
-          </p>
-        </div>
         <ul className="flex flex-col gap-2">
           {stadiums.map((stadium) => {
             const teams = getStadiumTeams(stadium);
@@ -47,27 +39,25 @@ export default async function StadiumListPage() {
                 : [teams[0].color, teams[0].color2];
 
             return (
-            <li key={stadium.id}>
-              <Link
-                href={`/stadium/${stadium.id}`}
-                style={{ backgroundImage: teamStripes(first, second) }}
-                className="flex items-center justify-between gap-3 rounded-xl border border-[#e5e5e5] bg-white py-4 pl-6 pr-4 hover:border-signature"
-              >
-                <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="text-base font-bold">{stadium.name}</span>
-                  <span className="truncate text-xs text-[#737373]">
-                    {teams
-                      .map((t) => t.name)
-                      .join(" · ")}
+              <li key={stadium.id}>
+                <Link
+                  href={`/stadium/${stadium.id}`}
+                  style={{ backgroundImage: teamStripes(first, second) }}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-[#e5e5e5] bg-white py-4 pl-6 pr-4 hover:border-signature"
+                >
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="text-base font-bold">{stadium.name}</span>
+                    <span className="truncate text-xs text-[#737373]">
+                      {teams.map((t) => t.name).join(" · ")}
+                    </span>
                   </span>
-                </span>
-                {stadium.id === mine?.id && (
-                  <span className="shrink-0 rounded-sm bg-signature px-2 py-0.5 text-[11px] font-bold text-white">
-                    내 팀 홈구장
-                  </span>
-                )}
-              </Link>
-            </li>
+                  {stadium.id === mine?.id && (
+                    <span className="shrink-0 rounded-sm bg-signature px-2 py-0.5 text-[11px] font-bold text-white">
+                      내 팀 홈구장
+                    </span>
+                  )}
+                </Link>
+              </li>
             );
           })}
         </ul>

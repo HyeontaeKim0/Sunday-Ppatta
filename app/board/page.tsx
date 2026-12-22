@@ -1,25 +1,18 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import {
-  BOARD_FILTER_LABELS,
-  HOT_FILTER,
-} from "@/lib/utils/BoardCategories";
-import BoardGreeting from "@/components/board/BoardGreeting";
+import { BOARD_FILTER_LABELS, HOT_FILTER } from "@/lib/utils/BoardCategories";
+
 import CreatePostButton from "@/components/board/createPost/Button";
 import BoardSideFilters from "@/components/board/sideFilters/SideFilters";
 import BoardCard from "@/components/board/boardCard/BoardCard";
-import {
-  getBoardPosts,
-  getHotBoardPosts,
-} from "@/lib/services/boardService";
+import { getBoardPosts, getHotBoardPosts } from "@/lib/services/boardService";
 import { presentBoardPosts } from "@/lib/utils/boardPresenter";
 import type { Metadata } from "next";
 import { auth } from "@/auth";
 
 export const metadata: Metadata = {
   title: "커뮤니티",
-  description:
-    "경기토크, 직관후기, 직관메이트를 나누는 야구 커뮤니티입니다.",
+  description: "경기토크, 직관후기, 직관메이트를 나누는 야구 커뮤니티입니다.",
   alternates: {
     canonical: "/board",
   },
@@ -108,19 +101,15 @@ export default async function BoardPage({
           {/* 타이틀 */}
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <h1 className="text-xl md:text-2xl text-text-signature font-title font-normal mt-1">
+              {/* <h1 className="text-xl md:text-2xl text-text-signature font-title font-normal mt-1">
                 {category
                   ? (BOARD_FILTER_LABELS[category] ?? category)
                   : "전체 게시판"}
-              </h1>
-              <span className="text-sm text-text-signature mt-1">
-                ({filteredPosts.length}개)
-              </span>
+              </h1> */}
             </div>
-            <span className="text-sm text-text-signature mt-1">
+            {/* <span className="text-sm text-text-signature mt-1">
               <BoardGreeting />
-            </span>
-            <div className="w-full h-px bg-[#e5e5e5] mt-4 mb-2"></div>
+            </span> */}
           </div>
 
           {/* 게시글 목록 */}

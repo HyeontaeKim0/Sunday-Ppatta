@@ -15,6 +15,7 @@ export default function NavBar() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const loginModalState = useOverlayState();
+  const currentTab = navItems.find((item) => isNavActive(item.href, pathname));
 
   return (
     <>
@@ -27,6 +28,12 @@ export default function NavBar() {
                 current={pathname}
                 className="w-40 md:hidden"
               />
+            )}
+            {/* 모바일: 캘린더 외의 탭은 지금 위치를 왼쪽에 적는다. */}
+            {currentTab && currentTab.href !== "/home" && (
+              <span className="text-lg font-bold text-[#191f28] md:hidden">
+                {currentTab.label}
+              </span>
             )}
             <nav className="hidden md:flex items-center gap-5">
               {navItems.map((item) => {
