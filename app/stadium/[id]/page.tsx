@@ -49,24 +49,20 @@ export default async function StadiumPage({
 
   return (
     <div className="flex flex-1 font-sans w-full">
-      <div className="flex flex-col gap-6 w-full max-w-3xl mx-auto px-4 py-5 md:py-10 md:px-6">
+      <div className="flex flex-col gap-3 md:gap-6 w-full max-w-3xl mx-auto px-4 py-5 md:py-10 md:px-6">
         <Link
           href="/stadium"
           className="w-fit text-sm text-[#737373] underline"
         >
           ← 구장 목록
         </Link>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1 mt-2">
           <h1 className="text-xl md:text-2xl text-text-signature font-title font-normal">
             {stadium.name}
           </h1>
-          <p className="text-sm text-[#737373]">
-            홈팀 {teams.map((team) => team.name).join(" · ")}
-          </p>
         </div>
 
         <section className="flex flex-col gap-3">
-          {/* <h2 className="text-sm font-bold text-[#333333]">지도에서 보기</h2> */}
           <StadiumMap stadiumName={getMapQuery(stadium)} />
         </section>
 

@@ -16,6 +16,8 @@ type KakaoMaps = {
     setCenter: (point: LatLng) => void;
     setLevel: (level: number) => void;
     setBounds: (b: unknown) => void;
+    setDraggable: (draggable: boolean) => void;
+    setZoomable: (zoomable: boolean) => void;
   };
   Marker: new (options: { map: unknown; position: LatLng; title?: string }) => {
     setMap: (map: unknown) => void;
@@ -154,6 +156,8 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
   );
   // 지도의 마커를 누르면 목록의 같은 항목을 선택하고 화면에 보이게 한다.
   const onMarkerClick = useRef<(id: string) => void>(() => {});
+  // 지도를 손으로 움직일 수 있는지 바꾼다(터치 기기에서 페이지 스크롤을 막지 않으려고 쓴다).
+  const setInteractive = useRef<(on: boolean) => void>(() => {});
   const [places, setPlaces] = useState<Place[]>([]);
   const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState("");
@@ -161,6 +165,10 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
   const [tab, setTab] = useState<Tab>("inside");
   const [floor, setFloor] = useState("");
   const [copied, setCopied] = useState(false);
+  // 터치 기기에서는 지도를 기본으로 고정한다. 지도 위에서 시작한 스크롤이 지도만 움직여서
+  // 페이지가 안 내려가기 때문이다.
+  const [touch, setTouch] = useState(false);
+  const [interactive, setInteractiveState] = useState(true);
 
   useEffect(() => {
     if (!key || !mapEl.current) return;
@@ -200,6 +208,15 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
         const center = new maps.LatLng(lat, lng);
         const map = new maps.Map(mapEl.current, { center, level: 4 });
         new maps.Marker({ map, position: center, title: stadiumName });
+        setInteractive.current = (on) => {
+          map.setDraggable(on);
+          map.setZoomable(on);
+        };
+        if (window.matchMedia("(pointer: coarse)").matches) {
+          setInteractive.current(false);
+          setTouch(true);
+          setInteractiveState(false);
+        }
 
         let markers: { setMap: (map: unknown) => void }[] = [];
         showMarkers.current = (list, focusId) => {
@@ -343,46 +360,28 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      {/* 탭과 지도는 상단바(56px) 아래에 붙어, 목록을 내려도 계속 보인다. */}
-      <div className="sticky top-14 z-30 -mx-4 flex flex-col gap-2 bg-[#f5f6f8] px-4 py-2 md:-mx-6 md:px-6">
-        <div role="tablist" className="flex rounded-full bg-[#e8eaee] p-0.5">
-          {tabButton("inside", "구장 내부", inside.length)}
-          {tabButton("outside", "구장 주변", outside.length)}
-        </div>
-        {tab === "inside" && floors.length > 1 && (
-          <div
-            role="tablist"
-            aria-label="층"
-            className="-mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:px-0 [scrollbar-width:none]"
-          >
-            {["", ...floors].map((value) => (
-              <button
-                key={value || "all"}
-                type="button"
-                role="tab"
-                aria-selected={floor === value}
-                onClick={() => {
-                  setFloor(value);
-                  setExpanded(false);
-                  setSelected("");
-                }}
-                className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${
-                  floor === value
-                    ? "border-signature bg-signature text-white"
-                    : "border-[#d4d4d4] bg-white text-[#6b7684]"
-                }`}
-              >
-                {value || "전체 층"}
-              </button>
-            ))}
-          </div>
-        )}
+      {/* 지도·탭·층 칩이 상단바(56px) 아래에 붙어, 목록을 내려도 계속 보이고 바로 전환할 수 있다. */}
+      <div className="sticky top-14 z-30 -mx-4 flex flex-col gap-2 bg-[#f5f6f8] px-4 pb-2 pt-1 md:-mx-6 md:px-6">
         <div className="relative">
           <div
             ref={mapEl}
-            className="h-[32vh] min-h-40 max-h-64 w-full rounded-xl border border-[#d4d4d4] bg-[#f5f5f5]"
+            className={`h-[20vh] min-h-24 max-h-40 w-full ${
+              touch && !interactive ? "touch-pan-y" : ""
+            } rounded-xl border border-[#d4d4d4] bg-[#f5f5f5]`}
             aria-label={`${stadiumName} 지도`}
           />
+          {touch && (
+            <button
+              type="button"
+              onClick={() => {
+                setInteractive.current(!interactive);
+                setInteractiveState(!interactive);
+              }}
+              className="absolute bottom-2 left-2 z-10 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#333333] shadow"
+            >
+              {interactive ? "지도 고정" : "지도 움직이기"}
+            </button>
+          )}
           {selected && (
             <button
               type="button"
@@ -391,6 +390,40 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
             >
               전체 보기
             </button>
+          )}
+        </div>
+        <div className="flex flex-col gap-2 mt-5">
+          <div role="tablist" className="flex rounded-full bg-[#e8eaee] p-0.5">
+            {tabButton("inside", "구장 내부", inside.length)}
+            {tabButton("outside", "구장 주변", outside.length)}
+          </div>
+          {tab === "inside" && floors.length > 1 && (
+            <div
+              role="tablist"
+              aria-label="층"
+              className="-mx-4 flex gap-1.5 mt-1 overflow-x-auto px-4 md:mx-0 md:px-0 [scrollbar-width:none]"
+            >
+              {["", ...floors].map((value) => (
+                <button
+                  key={value || "all"}
+                  type="button"
+                  role="tab"
+                  aria-selected={floor === value}
+                  onClick={() => {
+                    setFloor(value);
+                    setExpanded(false);
+                    setSelected("");
+                  }}
+                  className={`shrink-0 rounded-full border px-3 py-1 text-xs font-semibold ${
+                    floor === value
+                      ? "border-signature bg-signature text-white"
+                      : "border-[#d4d4d4] bg-white text-[#6b7684]"
+                  }`}
+                >
+                  {value || "전체 층"}
+                </button>
+              ))}
+            </div>
           )}
         </div>
       </div>
@@ -408,7 +441,7 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
               <li
                 key={place.id}
                 id={`place-${place.id}`}
-                className="scroll-mt-96"
+                className="scroll-mt-80"
               >
                 <button
                   type="button"
