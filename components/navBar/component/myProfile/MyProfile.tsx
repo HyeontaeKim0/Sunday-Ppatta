@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { clearTeam } from "@/app/team/actions";
 import { Bell, Menu } from "lucide-react";
 
-import { getDisplayName } from "@/lib/utils/anonymousName";
+import { getDisplayName, OPERATOR_NAME } from "@/lib/utils/anonymousName";
 import type { NotificationItem } from "@/lib/types/NotificationData";
 import {
   useMarkNotificationsReadMutation,
@@ -22,11 +22,15 @@ import { MessageCircleMore } from "lucide-react";
 export default function MyProfile({ session }: { session: Session }) {
   const router = useRouter();
   const drawerState = useOverlayState();
-  const displayName = getDisplayName({
-    userId: session.user?.id || "",
-    role: session.user?.role,
-    team: session.user?.team,
-  });
+  // 관리자 계정은 내 메뉴에서 운영자로 보인다. 글을 쓸 때의 표시(팀을 달면 팬)와는 별개다.
+  const isOperator = session.user?.role === "ADMIN";
+  const displayName = isOperator
+    ? OPERATOR_NAME
+    : getDisplayName({
+        userId: session.user?.id || "",
+        role: session.user?.role,
+        team: session.user?.team,
+      });
 
   const { data, isPending, isError, refetch } = useNotificationsQuery();
   const markReadMutation = useMarkNotificationsReadMutation();
@@ -86,7 +90,11 @@ export default function MyProfile({ session }: { session: Session }) {
               <Drawer.CloseTrigger className="text-[#737373] hover:text-[#111111] transition-colors text-xl mt-3 mr-2" />
               <Drawer.Heading>
                 <div className="flex items-center gap-3 mt-3">
-                  <ProfileAvatar team={session.user?.team} size={48} />
+                  <ProfileAvatar
+                    team={session.user?.team}
+                    size={48}
+                    isOperator={isOperator}
+                  />
                   <div className="flex flex-col">
                     <span className="text-base font-bold text-[#111111]">
                       {displayName}

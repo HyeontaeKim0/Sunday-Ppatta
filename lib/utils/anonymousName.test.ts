@@ -20,7 +20,7 @@ describe("getDisplayName", () => {
   it("관리자는 닉네임보다 우선해서 '관리자'로 표시한다", () => {
     expect(
       getDisplayName({ userId: "u", role: "ADMIN", nickname: "닉네임" }),
-    ).toBe("관리자");
+    ).toBe("운영자");
   });
 
   it("닉네임이 있으면 닉네임을 쓴다", () => {

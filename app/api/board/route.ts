@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     const post = await createBoardPost(
       normalizeBoardPostBody(body),
       session.user.id,
-      // 공지는 "관리자" 이름으로 남긴다. 그 밖의 글은 응원팀을 달고 일반 팬처럼 쓴다.
+      // 공지는 "운영자" 이름으로 남긴다. 그 밖의 글은 응원팀을 달고 일반 팬처럼 쓴다.
       body.category === "notice" ? null : session.user.team,
     );
     // 생성 결과에는 authorId가 들어 있으므로 그대로 내려보내지 않는다. 화면에는 id만 필요하다.

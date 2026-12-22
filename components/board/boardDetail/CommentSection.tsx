@@ -184,7 +184,11 @@ function CommentItem({
         {/* <Avatar size={depth === 0 ? 32 : 28} /> */}
         <div className="flex-1 flex  gap-3">
           <div>
-            <ProfileAvatar team={comment.author.team} size={36} />
+            <ProfileAvatar
+              team={comment.author.team}
+              size={36}
+              isOperator={comment.author.role === "ADMIN"}
+            />
           </div>
           <div className="flex flex-col justify-between">
             <div className="flex items-center gap-1.5">
@@ -218,7 +222,7 @@ function CommentItem({
                   {showReplyForm ? "취소" : "답글"}
                 </button>
               )}
-              {!comment.isMine && (
+              {!comment.isMine && comment.author.role !== "ADMIN" && (
                 <ReportBlockButton
                   commentId={comment.id}
                   currentUserId={currentUserId}

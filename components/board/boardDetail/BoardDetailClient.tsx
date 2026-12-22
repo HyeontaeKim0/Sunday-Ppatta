@@ -215,7 +215,11 @@ export default function BoardDetailClient({
         {/* 작성자 정보 + 메타 */}
         <div className="flex items-center justify-between text-xs text-[#737373] border-b border-neutral-200 pb-5">
           <div className="flex items-center gap-2.5">
-            <ProfileAvatar team={post.author.team} size={36} />
+            <ProfileAvatar
+              team={post.author.team}
+              size={36}
+              isOperator={post.author.role === "ADMIN"}
+            />
             <span className="font-semibold text-[#555555]">
               {post.author.displayName}
             </span>
@@ -391,7 +395,7 @@ export default function BoardDetailClient({
           </div>
         )
       )}
-      {!isAuthor && !isEditing && (
+      {!isAuthor && !isEditing && post.author.role !== "ADMIN" && (
         <div className="flex justify-end">
           <ReportBlockButton postId={post.id} currentUserId={currentUserId} />
         </div>

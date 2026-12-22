@@ -8,21 +8,35 @@ export type ModerationResult =
   | { ok: true }
   | { ok: false; status: 400 | 404; error: string };
 
-/** 글·댓글의 작성자. 없는 글·댓글이면 null. 작성자 id는 서버 안에서만 쓴다. */
-async function findContentAuthorId(target: ContentTarget) {
-  if (target.postId) {
-    const post = await prisma.boardPost.findUnique({
-      where: { id: target.postId },
-      select: { authorId: true },
-    });
-    return post?.authorId ?? null;
-  }
-  const comment = await prisma.boardComment.findUnique({
-    where: { id: target.commentId },
-    select: { authorId: true },
-  });
-  return comment?.authorId ?? null;
+const authorSelect = {
+  authorId: true,
+  authorTeam: true,
+  author: { select: { role: true } },
+} as const;
+
+/**
+ * 글·댓글의 작성자. 없는 글·댓글이면 null. 작성자 id는 서버 안에서만 쓴다.
+ * isOperator: 공지·자동 글처럼 팀 없이 쓴 관리자 글(팀을 달고 쓴 관리자 글은 일반 팬과 같다).
+ */
+async function findContentAuthor(target: ContentTarget) {
+  const found = target.postId
+    ? await prisma.boardPost.findUnique({
+        where: { id: target.postId },
+        select: authorSelect,
+      })
+    : await prisma.boardComment.findUnique({
+        where: { id: target.commentId },
+        select: authorSelect,
+      });
+  if (!found) return null;
+
+  return {
+    authorId: found.authorId,
+    isOperator: found.author.role === "ADMIN" && !found.authorTeam,
+  };
 }
+
+const OPERATOR_ERROR = "운영자가 쓴 글은 신고하거나 차단할 수 없어요.";
 
 function isUniqueViolation(error: unknown) {
   return (
@@ -37,12 +51,15 @@ export async function createReport(input: {
   reason: ReportReason;
   detail: string | null;
 }): Promise<ModerationResult> {
-  const authorId = await findContentAuthorId(input.target);
-  if (!authorId) {
+  const author = await findContentAuthor(input.target);
+  if (!author) {
     return { ok: false, status: 404, error: "이미 삭제된 글이에요." };
   }
-  if (authorId === input.reporterId) {
+  if (author.authorId === input.reporterId) {
     return { ok: false, status: 400, error: "내가 쓴 글은 신고할 수 없어요." };
+  }
+  if (author.isOperator) {
+    return { ok: false, status: 400, error: OPERATOR_ERROR };
   }
 
   try {
@@ -67,17 +84,20 @@ export async function blockAuthorOf(input: {
   blockerId: string;
   target: ContentTarget;
 }): Promise<ModerationResult> {
-  const authorId = await findContentAuthorId(input.target);
-  if (!authorId) {
+  const author = await findContentAuthor(input.target);
+  if (!author) {
     return { ok: false, status: 404, error: "이미 삭제된 글이에요." };
   }
-  if (authorId === input.blockerId) {
+  if (author.authorId === input.blockerId) {
     return { ok: false, status: 400, error: "나 자신은 차단할 수 없어요." };
+  }
+  if (author.isOperator) {
+    return { ok: false, status: 400, error: OPERATOR_ERROR };
   }
 
   try {
     await prisma.userBlock.create({
-      data: { blockerId: input.blockerId, blockedId: authorId },
+      data: { blockerId: input.blockerId, blockedId: author.authorId },
     });
   } catch (error) {
     if (!isUniqueViolation(error)) throw error;

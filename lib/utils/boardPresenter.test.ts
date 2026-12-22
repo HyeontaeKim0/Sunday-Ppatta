@@ -65,7 +65,7 @@ describe("presentBoardPost", () => {
       author: { id: AUTHOR_ID, role: "ADMIN" as const },
     });
 
-    expect(result.author.displayName).toBe("관리자");
+    expect(result.author.displayName).toBe("운영자");
   });
 
   it("본인 글이면 isMine이 true, 타인·비로그인이면 false다", () => {
