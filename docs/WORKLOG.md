@@ -7,6 +7,22 @@
 
 ---
 
+## 2026-12-23 · 전체 코드 리뷰와 안 쓰는 코드 정리 1차
+
+- **왜**: 개발 전에 `reviewer` 에이전트로 저장소 전체를 리뷰했다(구조·안 쓰는 코드·버그·권한). 이 항목은 그 중 "삭제해도 안전한 것" 정리. 리뷰에서 나온 **버그·구조 개선 목록은 아래 남은 일에 적었고 아직 안 고쳤다.**
+- **무엇을**(커밋 전): 참조 0건을 `git grep`으로 다시 확인하고 삭제. ① 컴포넌트·모듈: `BoardGreeting`, `lib/mockData`, `MeetingListFitter`, 안 쓰이던 `SearchInput`. ② `boardService`의 `likeBoardPost`·`unlikeBoardPost`·`isBoardCommentLikedByUser`(라우트는 `toggle*`만 씀). ③ 코드가 안 읽는 자산: `assets/teams·og·login·logo`, `public/*.svg` 5개(캐릭터 제거 후 남은 것, 글꼴은 `assets/fonts`가 쓰므로 유지). ④ eslint 미사용 경고(import·변수) 해소와 죽은 `BoardCard`의 `displayViewCount` prop·조회수 계산·주석 코드, 게시판 페이지의 주석 블록.
+- **검증**: 1차 정리 직후 `tsc`·`eslint` 오류 0, 테스트 146개 통과. 추가 삭제 후에는 `eslint` 경고도 0, 테스트 132개 통과(`tsc`는 `.next`의 옛 생성 타입만 오류라 무시, 개발 서버 재시작으로 갱신). 화면은 못 봤다(게시판 카드·알림·내 메뉴·구장 페이지의 모양은 그대로여야 한다).
+- **결정 후 추가 삭제(사용자)**: 인앱 브라우저 감지(`inAppBrowser`+테스트, 로그인 문제는 따로 해결됨), 지도 실패 시 대체 링크(안 하기로 해서 `getMapLink`와 테스트 삭제, 지도 검색어 테스트로 교체), 순위 예측 카드(`app/predict`, `lib/predict`), **모임 전체**(`app/meeting`, `app/api/meeting`, `app/admin/meetings`, `components/meeting`, `meetingService`, 관련 타입·카테고리, 관리자 대시보드·유저 표의 모임 항목, sitemap·robots의 모임 경로), 야구 앱 이전 시드(`prisma/seed.ts`, `db:seed` 스크립트, package.json의 `prisma.seed`)를 지웠다. README의 모임 안내 한 줄도 삭제. 테스트는 132개로 줄었다(삭제한 기능의 테스트 14개 제거).
+- **일부러 남긴 것**: `getLastGameDate`(테스트에서만 사용), `.env.example`의 `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, 홈 화면의 2027 일정 안내 주석. **DB는 건드리지 않았다**: `prisma/schema.prisma`의 `Meeting` 모델·`User.meetings` 관계와 마이그레이션 파일은 그대로다(테이블을 지우려면 새 마이그레이션이 필요해 운영 DB에 영향이 있어 따로 결정). 개인정보처리방침의 "모임 정보" 문구(`app/privacy/page.tsx`)도 법적 문구라 그대로 둠 — 수집하지 않게 됐으니 고칠지 결정 필요.
+- **남은 일(리뷰)**: 높음 — 잠실 후기 태그(이름 변경으로 옛 `잠실야구장` 태그 글이 안 보일 수 있음), 관리자의 공지 수정 불가(PATCH가 notice 거부). (지도 대체 링크·인앱 브라우저 로그인은 사용자가 하지 않기로 함.) 중간 — 조회수 어뷰징, `/board` 전체 조회, 세션마다 DB 조회, 관리자 삭제가 이미지 정리를 건너뜀, `middleware`→`proxy`. 구조 — `StadiumMap.tsx`(약 550줄) 분리.
+
+## 2026-12-23 · StadiumMap 분리 리팩터링 (동작 변경 없음)
+
+- **왜**: 코드 리뷰에서 `StadiumMap.tsx`(552줄)가 SDK 로더·검색·마커·층 판정·터치 처리·목록 UI·개발용 도구를 한 파일에 갖고 있다고 지적됨(사용자 승인).
+- **무엇을**(커밋 전): 화면·동작은 그대로, 파일만 역할별로 나눴다. `lib/kakao/maps.ts`(카카오 타입·SDK 로더·검색 함수), `lib/stadium/places.ts`(층·위치 판정, 거리 계산, 상수 — 순수 함수라 테스트 가능), `components/stadium/useStadiumPlaces.ts`(지도 생성·검색·마커·터치 고정 훅), `PlaceTabs`·`FloorChips`·`PlaceList`·`DevIdCopyButton`(작은 화면 조각). `StadiumMap.tsx`는 선택·탭·층·펼침 상태와 스크롤 맞춤만 맡아 194줄. `lib/stadium/places.test.ts`로 층·위치·정렬·거리 테스트 8개 추가.
+- **검증**: `tsc`(소스 오류 0)·`eslint` 0·테스트 140개 통과, 개발 서버에서 `/stadium/daegu`가 200이고 서버 렌더에 지도·탭이 나오는 것까지 확인. **브라우저에서 지도·마커·층 필터·스크롤 정렬은 직접 못 봤다**(리팩터링이라 달라지면 안 됨). `next build`도 안 돌렸다.
+- **메모**: 마커 클릭 처리는 이전처럼 ref에 최신 함수를 담는 방식이라 훅 안에서 `clickRef`로 한 겹 더 감쌌다. 다음 후보는 글 상세의 `CommentSection`(516줄)·`BoardDetailClient`(414줄)이고, 두 글쓰기 페이지(`board/create`, `admin/posts/create`)는 거의 같은 폼이라 합칠 수 있다.
+
 ## 2026-12-22 · 순위표: 한국시리즈 우승팀에 왕관
 
 - **왜**: 삼성이 2026 한국시리즈 우승팀인데 표는 정규시즌 승률순이라 KT가 1위로 보였다(사용자 지적, KBO 사이트 표는 삼성 1위·KT 2위). 처음에는 표 순서를 손으로 삼성 1위로 뒤집었다가, 매년 사람이 순서를 고쳐야 하는 하드코딩이라 되돌렸다. 순서는 **정규시즌 승률순 그대로** 두고 우승팀만 표시하기로 했다(사용자 결정).
