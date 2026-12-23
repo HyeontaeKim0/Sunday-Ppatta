@@ -19,7 +19,6 @@ function NotificationListItem({
 }) {
   const isUnread = !notification.readAt;
   const isReply = notification.type === "COMMENT_REPLY";
-  const actorName = notification.actorName;
   const Icon = isReply ? Reply : MessageCircle;
 
   return (
@@ -55,7 +54,6 @@ function NotificationListItem({
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="mt-1.5 text-xs leading-relaxed text-[#555555]">
-                  {/* <span className="font-semibold text-[#111111]">{actorName}</span> */}
                   {isReply
                     ? "내 댓글에 답글을 남겼어요"
                     : "내 게시글에 댓글을 남겼어요"}

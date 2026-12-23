@@ -13,7 +13,6 @@ export default function robots(): MetadataRoute.Robots {
         "/admin/",
         "/board/create",
         "/profile",
-        "/meeting/create",
       ],
     },
     sitemap: `${base}/sitemap.xml`,

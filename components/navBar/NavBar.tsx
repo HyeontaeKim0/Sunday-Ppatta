@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 
 import MyProfile from "./component/myProfile/MyProfile";
-import SearchInput from "./component/searchInput/SearchInput";
 import SSOModal, { useOverlayState } from "@/components/auth/SSOModal";
 import HomeSwitch from "./HomeSwitch";
 import { isNavActive, navItems } from "./navItems";

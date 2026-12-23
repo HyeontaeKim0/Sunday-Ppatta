@@ -188,63 +188,6 @@ export async function isBoardPostLikedByUser(
   return like !== null;
 }
 
-export async function likeBoardPost(
-  postId: string,
-  userId: string,
-): Promise<BoardPostLikeResult> {
-  return prisma.$transaction(async (tx) => {
-    try {
-      await tx.boardPostLike.create({
-        data: { postId, userId },
-      });
-    } catch (error) {
-      if (isUniqueConstraintError(error)) {
-        const post = await tx.boardPost.findUniqueOrThrow({
-          where: { id: postId },
-          select: { likeCount: true },
-        });
-        return { liked: true, likeCount: post.likeCount };
-      }
-      throw error;
-    }
-
-    const post = await tx.boardPost.update({
-      where: { id: postId },
-      data: { likeCount: { increment: 1 } },
-      select: { likeCount: true },
-    });
-
-    return { liked: true, likeCount: post.likeCount };
-  });
-}
-
-export async function unlikeBoardPost(
-  postId: string,
-  userId: string,
-): Promise<BoardPostLikeResult> {
-  return prisma.$transaction(async (tx) => {
-    const deleted = await tx.boardPostLike.deleteMany({
-      where: { postId, userId },
-    });
-
-    if (deleted.count === 0) {
-      const post = await tx.boardPost.findUniqueOrThrow({
-        where: { id: postId },
-        select: { likeCount: true },
-      });
-      return { liked: false, likeCount: post.likeCount };
-    }
-
-    const post = await tx.boardPost.update({
-      where: { id: postId },
-      data: { likeCount: { decrement: 1 } },
-      select: { likeCount: true },
-    });
-
-    return { liked: false, likeCount: post.likeCount };
-  });
-}
-
 export async function toggleBoardPostLike(
   postId: string,
   userId: string,
@@ -356,17 +299,6 @@ export async function updateBoardPost(
 
 export async function deleteBoardPost(id: string) {
   return prisma.boardPost.delete({ where: { id } });
-}
-
-export async function isBoardCommentLikedByUser(
-  commentId: string,
-  userId: string,
-): Promise<boolean> {
-  const like = await prisma.boardCommentLike.findUnique({
-    where: { commentId_userId: { commentId, userId } },
-    select: { id: true },
-  });
-  return like !== null;
 }
 
 export async function getLikedCommentIdsForPost(

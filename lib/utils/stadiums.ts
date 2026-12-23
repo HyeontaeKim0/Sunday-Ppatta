@@ -43,8 +43,3 @@ export function getStadiumTeams(stadium: Stadium) {
 export function getMapQuery(stadium: Stadium): string {
   return "mapQuery" in stadium ? stadium.mapQuery : stadium.name;
 }
-
-/** 카카오맵 앱·웹에서 구장을 열어 길찾기 등을 할 수 있게 한다. 페이지의 지도가 안 뜰 때의 대체이기도 하다. */
-export function getMapLink(stadium: Stadium) {
-  return `https://map.kakao.com/link/search/${encodeURIComponent(getMapQuery(stadium))}`;
-}

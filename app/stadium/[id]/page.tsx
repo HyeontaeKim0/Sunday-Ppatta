@@ -7,12 +7,7 @@ import StadiumMap from "@/components/stadium/StadiumMap";
 import { auth } from "@/auth";
 import { getBoardPosts } from "@/lib/services/boardService";
 import { presentBoardPosts } from "@/lib/utils/boardPresenter";
-import {
-  findStadium,
-  getMapLink,
-  getMapQuery,
-  getStadiumTeams,
-} from "@/lib/utils/stadiums";
+import { findStadium, getMapQuery } from "@/lib/utils/stadiums";
 
 // 후기는 계속 늘어나므로 요청할 때마다 읽는다.
 export const dynamic = "force-dynamic";
@@ -40,7 +35,6 @@ export default async function StadiumPage({
   const stadium = findStadium((await params).id);
   if (!stadium) notFound();
 
-  const teams = getStadiumTeams(stadium);
   const viewerId = (await auth())?.user?.id;
   const posts = presentBoardPosts(
     await getBoardPosts(undefined, stadium.name, viewerId),

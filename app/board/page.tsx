@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { BOARD_FILTER_LABELS, HOT_FILTER } from "@/lib/utils/BoardCategories";
+import { HOT_FILTER } from "@/lib/utils/BoardCategories";
 
 import CreatePostButton from "@/components/board/createPost/Button";
 import BoardSideFilters from "@/components/board/sideFilters/SideFilters";
@@ -104,20 +104,6 @@ export default async function BoardPage({
             </div>
           </div>
 
-          {/* 타이틀 */}
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              {/* <h1 className="text-xl md:text-2xl text-text-signature font-title font-normal mt-1">
-                {category
-                  ? (BOARD_FILTER_LABELS[category] ?? category)
-                  : "전체 게시판"}
-              </h1> */}
-            </div>
-            {/* <span className="text-sm text-text-signature mt-1">
-              <BoardGreeting />
-            </span> */}
-          </div>
-
           {category === "food" && (
             <Suspense>
               <StadiumFilter />
@@ -146,15 +132,7 @@ export default async function BoardPage({
             ) : (
               filteredPosts.map((post) => (
                 <Link key={post.id} href={`/board/${post.id}`}>
-                  <BoardCard
-                    post={post}
-                    // 인기 목록은 누적이 아니라 오늘 조회수를 보여준다.
-                    displayViewCount={
-                      "todayViewCount" in post
-                        ? (post.todayViewCount as number)
-                        : undefined
-                    }
-                  />
+                  <BoardCard post={post} />
                 </Link>
               ))
             )}

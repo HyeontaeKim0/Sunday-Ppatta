@@ -33,11 +33,6 @@ export default async function AdminPage() {
           color="amber"
         />
         <StatCard
-          label="전체 모임"
-          value={stats.totalMeetings}
-          color="orange"
-        />
-        <StatCard
           label="오늘 조회수"
           value={stats.todayViews}
           color="amber"
@@ -52,7 +47,6 @@ export default async function AdminPage() {
             { href: "/admin/users", label: "유저 관리 →" },
             { href: "/admin/posts", label: "게시글 관리 →" },
             { href: "/admin/reports", label: "신고 관리 →" },
-            { href: "/admin/meetings", label: "모임 관리 →" },
             { href: "/board", label: "서비스 보기 →" },
           ].map((link) => (
             <a

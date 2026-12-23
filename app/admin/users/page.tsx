@@ -30,7 +30,6 @@ export default async function AdminUsersPage({
                 <th className="px-4 py-3 text-center">역할</th>
                 <th className="px-4 py-3 text-center">게시글</th>
                 <th className="px-4 py-3 text-center">댓글</th>
-                <th className="px-4 py-3 text-center">모임</th>
                 <th className="px-4 py-3 text-center">가입일</th>
                 <th className="px-4 py-3 text-center">관리</th>
               </tr>
@@ -77,9 +76,6 @@ export default async function AdminUsersPage({
                   </td>
                   <td className="px-4 py-3 text-center text-neutral-600">
                     {user._count.boardComments}
-                  </td>
-                  <td className="px-4 py-3 text-center text-neutral-600">
-                    {user._count.meetings}
                   </td>
                   <td className="px-4 py-3 text-center text-xs text-neutral-400">
                     {user.emailVerified

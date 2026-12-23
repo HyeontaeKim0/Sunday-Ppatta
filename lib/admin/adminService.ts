@@ -15,7 +15,6 @@ export async function getAdminOverview() {
     totalPosts,
     postsToday,
     totalComments,
-    totalMeetings,
     todayViews,
   ] = await Promise.all([
     prisma.user.count(),
@@ -30,7 +29,6 @@ export async function getAdminOverview() {
       where: { createdAt: { gte: todayKST } },
     }),
     prisma.boardComment.count(),
-    prisma.meeting.count(),
     prisma.boardPostView.count({
       where: { viewedOn: { gte: todayKST } },
     }),
@@ -43,7 +41,6 @@ export async function getAdminOverview() {
     totalPosts,
     postsToday,
     totalComments,
-    totalMeetings,
     todayViews,
   };
 }
@@ -72,7 +69,6 @@ export async function getAdminUsers({
           select: {
             boardPosts: true,
             boardComments: true,
-            meetings: true,
           },
         },
       },
@@ -119,36 +115,4 @@ export async function getAdminPosts({
   ]);
 
   return { posts, total, pages: Math.ceil(total / limit) };
-}
-
-export async function getAdminMeetings({
-  page = 1,
-  limit = 20,
-}: {
-  page?: number;
-  limit?: number;
-}) {
-  const [meetings, total] = await Promise.all([
-    prisma.meeting.findMany({
-      orderBy: { createdAt: "desc" },
-      skip: (page - 1) * limit,
-      take: limit,
-      select: {
-        id: true,
-        title: true,
-        category: true,
-        location: true,
-        date: true,
-        maxParticipants: true,
-        isOnline: true,
-        createdAt: true,
-        host: {
-          select: { email: true, nickname: true },
-        },
-      },
-    }),
-    prisma.meeting.count(),
-  ]);
-
-  return { meetings, total, pages: Math.ceil(total / limit) };
 }

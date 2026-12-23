@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   findStadium,
-  getMapLink,
+  getMapQuery,
   getStadiumByTeam,
   getStadiumTeams,
   STADIUMS,
@@ -25,15 +25,15 @@ describe("구장", () => {
   it("서울올림픽주경기장(id jamsil)은 LG와 두산이 함께 쓴다", () => {
     const jamsil = findStadium("jamsil")!;
 
-    expect(getStadiumTeams(jamsil).map((t) => t.code).sort()).toEqual([
-      "doosan",
-      "lg",
-    ]);
+    expect(
+      getStadiumTeams(jamsil)
+        .map((t) => t.code)
+        .sort(),
+    ).toEqual(["doosan", "lg"]);
   });
 
-  it("지도 링크는 검색어를 인코딩한다", () => {
-    expect(getMapLink(findStadium("jamsil")!)).toBe(
-      `https://map.kakao.com/link/search/${encodeURIComponent("잠실올림픽주경기장")}`,
-    );
+  it("지도 검색어는 mapQuery가 있으면 그것을, 없으면 이름을 쓴다", () => {
+    expect(getMapQuery(findStadium("jamsil")!)).toBe("잠실올림픽주경기장");
+    expect(getMapQuery(findStadium("gocheok")!)).toBe("고척 스카이돔");
   });
 });

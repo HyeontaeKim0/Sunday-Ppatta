@@ -5,7 +5,6 @@ import {
   deleteUserAction,
   changeUserRoleAction,
   deletePostAction,
-  deleteMeetingAction,
 } from "@/lib/admin/adminActions";
 
 export function DeleteButton({
@@ -14,7 +13,7 @@ export function DeleteButton({
   label,
 }: {
   id: string;
-  type: "user" | "post" | "meeting";
+  type: "user" | "post";
   label: string;
 }) {
   const [isPending, startTransition] = useTransition();
@@ -24,7 +23,6 @@ export function DeleteButton({
     startTransition(async () => {
       if (type === "user") await deleteUserAction(id);
       if (type === "post") await deletePostAction(id);
-      if (type === "meeting") await deleteMeetingAction(id);
     });
   };
 

@@ -34,10 +34,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${base}/terms`, changeFrequency: "yearly" as const, priority: 0.2 },
     { url: `${base}/privacy`, changeFrequency: "yearly" as const, priority: 0.2 },
-    {
-      url: `${base}/meeting`,
-      changeFrequency: "daily",
-      priority: 0.7,
-    },
   ];
 }

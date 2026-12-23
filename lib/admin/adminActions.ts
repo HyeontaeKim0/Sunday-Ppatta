@@ -23,12 +23,6 @@ export async function deletePostAction(postId: string) {
   revalidatePath("/admin/posts");
 }
 
-export async function deleteMeetingAction(meetingId: string) {
-  await requireAdmin();
-  await prisma.meeting.delete({ where: { id: meetingId } });
-  revalidatePath("/admin/meetings");
-}
-
 export async function changeUserRoleAction(
   userId: string,
   role: "USER" | "ADMIN"

@@ -6,20 +6,7 @@ import formatRelativeTime from "@/lib/utils/FormatRelativeTime";
 
 export type { BoardPost };
 
-export default function BoardCard({
-  post,
-  displayViewCount,
-}: {
-  post: BoardPost;
-  displayViewCount?: number;
-}) {
-  const viewCount = displayViewCount ?? post.viewCount;
-  const formattedDate = new Date(post.createdAt).toLocaleDateString("ko-KR", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  });
-
+export default function BoardCard({ post }: { post: BoardPost }) {
   return (
     <div className="flex flex-col w-full rounded-lg bg-white overflow-hidden border border-[#e5e5e5] px-4 py-4 md:px-6 md:py-5 gap-3 cursor-pointer hover:border-signature transition-colors">
       {/* 상단: 카테고리 + 제목 (사진이 있으면 오른쪽에 대표 사진) */}
@@ -90,21 +77,6 @@ export default function BoardCard({
             </svg>
             {post.likeCount}
           </span>
-          {/* 뷰 카운터가 있으나 굳이 보여줄 필요 없어보임 */}
-          {/* <span className="flex items-center gap-1">
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-            {post.viewCount}
-          </span> */}
           <span className="flex items-center gap-1">
             <svg
               width="13"
