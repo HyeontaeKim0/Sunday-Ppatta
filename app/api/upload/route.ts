@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { uploadBoardImage } from "@/lib/services/cloudinaryService";
+import {
+  ImageValidationError,
+  uploadBoardImage,
+} from "@/lib/services/cloudinaryService";
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -26,21 +29,15 @@ export async function POST(request: Request) {
     const url = await uploadBoardImage(file);
     return NextResponse.json({ url });
   } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "이미지 업로드에 실패했습니다.";
+    // 형식·크기 오류만 사용자에게 사유를 알린다. 설정·Cloudinary 오류의 내용은 밖으로 내보내지 않는다.
+    if (error instanceof ImageValidationError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
 
-    const isConfigError = message.includes("environment variables");
-    const isValidationError =
-      message.includes("업로드할 수 있습니다") ||
-      message.includes("5MB");
-
+    console.error("이미지 업로드 실패", error);
     return NextResponse.json(
-      { error: message },
-      {
-        status: isConfigError ? 500 : isValidationError ? 400 : 500,
-      },
+      { error: "이미지 업로드에 실패했습니다." },
+      { status: 500 },
     );
   }
 }

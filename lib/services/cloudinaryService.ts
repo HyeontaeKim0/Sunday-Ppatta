@@ -5,13 +5,17 @@ import {
   getCloudinaryCloudName,
 } from "@/lib/utils/cloudinary";
 
-const ALLOWED_MIME_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
+const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export const BOARD_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+
+/** 사용자가 고칠 수 있는 업로드 오류(형식·크기). 메시지를 그대로 보여 줘도 된다. */
+export class ImageValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ImageValidationError";
+  }
+}
 
 function ensureCloudinaryConfig() {
   const cloudName = getCloudinaryCloudName();
@@ -32,11 +36,13 @@ function ensureCloudinaryConfig() {
 
 export async function uploadBoardImage(file: File): Promise<string> {
   if (!ALLOWED_MIME_TYPES.has(file.type)) {
-    throw new Error("JPG, PNG, WEBP 이미지만 업로드할 수 있습니다.");
+    throw new ImageValidationError(
+      "JPG, PNG, WEBP 이미지만 업로드할 수 있습니다.",
+    );
   }
 
   if (file.size > BOARD_IMAGE_MAX_BYTES) {
-    throw new Error("이미지는 5MB 이하만 업로드할 수 있습니다.");
+    throw new ImageValidationError("이미지는 5MB 이하만 업로드할 수 있습니다.");
   }
 
   ensureCloudinaryConfig();
@@ -44,26 +50,28 @@ export async function uploadBoardImage(file: File): Promise<string> {
   const bytes = await file.arrayBuffer();
   const buffer = Buffer.from(bytes);
 
-  const result = await new Promise<{ secure_url: string }>((resolve, reject) => {
-    const upload = cloudinary.uploader.upload_stream(
-      {
-        folder: "soom/board",
-        // 익명 게시판: 이미지 URL이 그대로 공개되므로 사용자 id 등 식별 값을 파일명에 넣지 않는다.
-        public_id: randomUUID(),
-        resource_type: "image",
-        overwrite: false,
-      },
-      (error, uploadResult) => {
-        if (error || !uploadResult?.secure_url) {
-          reject(error ?? new Error("Cloudinary upload failed."));
-          return;
-        }
-        resolve({ secure_url: uploadResult.secure_url });
-      },
-    );
+  const result = await new Promise<{ secure_url: string }>(
+    (resolve, reject) => {
+      const upload = cloudinary.uploader.upload_stream(
+        {
+          folder: "soom/board",
+          // 익명 게시판: 이미지 URL이 그대로 공개되므로 사용자 id 등 식별 값을 파일명에 넣지 않는다.
+          public_id: randomUUID(),
+          resource_type: "image",
+          overwrite: false,
+        },
+        (error, uploadResult) => {
+          if (error || !uploadResult?.secure_url) {
+            reject(error ?? new Error("Cloudinary upload failed."));
+            return;
+          }
+          resolve({ secure_url: uploadResult.secure_url });
+        },
+      );
 
-    upload.end(buffer);
-  });
+      upload.end(buffer);
+    },
+  );
 
   return result.secure_url;
 }
