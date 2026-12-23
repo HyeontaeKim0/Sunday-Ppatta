@@ -16,6 +16,12 @@
 - **일부러 남긴 것**: `getLastGameDate`(테스트에서만 사용), `.env.example`의 `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, 홈 화면의 2027 일정 안내 주석. **DB는 건드리지 않았다**: `prisma/schema.prisma`의 `Meeting` 모델·`User.meetings` 관계와 마이그레이션 파일은 그대로다(테이블을 지우려면 새 마이그레이션이 필요해 운영 DB에 영향이 있어 따로 결정). 개인정보처리방침의 "모임 정보" 문구(`app/privacy/page.tsx`)도 법적 문구라 그대로 둠 — 수집하지 않게 됐으니 고칠지 결정 필요.
 - **남은 일(리뷰)**: 높음 — 잠실 후기 태그(이름 변경으로 옛 `잠실야구장` 태그 글이 안 보일 수 있음), 관리자의 공지 수정 불가(PATCH가 notice 거부). (지도 대체 링크·인앱 브라우저 로그인은 사용자가 하지 않기로 함.) 중간 — 조회수 어뷰징, `/board` 전체 조회, 세션마다 DB 조회, 관리자 삭제가 이미지 정리를 건너뜀, `middleware`→`proxy`. 구조 — `StadiumMap.tsx`(약 550줄) 분리.
 
+## 2026-12-23 · 리뷰 중간 9번: `middleware`를 `proxy`로 이름 변경
+
+- **왜**: 이 Next 버전(16)에서 `middleware` 파일명·함수명은 deprecated이고 `proxy`로 바뀌었다(`node_modules/next/dist/docs/.../version-16.md`). 지금은 동작하지만 다음 업그레이드 때 깨질 수 있다.
+- **무엇을**(커밋 전): `middleware.ts`→`proxy.ts`, 함수 `middleware`→`proxy`, 테스트 `middleware.test.ts`→`proxy.test.ts`(`git mv`로 이력 유지). 로직과 `matcher: ["/admin/:path*"]`은 그대로. `proxy`는 Node 런타임이라 `getToken`을 계속 쓸 수 있다(edge 런타임은 안 씀).
+- **검증**: 기존 4개 테스트(HTTPS·HTTP 관리자 통과, 비로그인·일반 유저 `/board`로 이동) 그대로 통과, `tsc`·`eslint` 0, 전체 155개 통과. 개발 서버에서 로그아웃 상태로 `/admin/users`를 열면 307로 `/board`에 간다. 다만 `/admin` 레이아웃에도 같은 검사가 있어서 이 응답만으로 proxy가 실행됐다고 단정할 수는 없다(테스트가 proxy 함수를 직접 검증한다). 배포 환경에서의 동작은 못 봤다.
+
 ## 2026-12-23 · 리뷰 중간 12번: 업로드 오류를 문구가 아니라 종류로 구분
 
 - **왜**: 업로드 API가 오류를 `message.includes("5MB")` 같은 문구로 판별해서, 문구가 바뀌면 사용자 오류(400)가 서버 오류(500)로 바뀔 수 있었다. 또 500일 때 `Cloudinary environment variables are not configured` 같은 내부 메시지가 그대로 응답에 나갔다.

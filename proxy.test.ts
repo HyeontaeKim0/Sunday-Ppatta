@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
 import { encode } from "next-auth/jwt";
-import { middleware } from "@/middleware";
+import { proxy } from "@/proxy";
 
 const SECRET = "test-secret-test-secret-test-secret";
 
@@ -11,7 +11,7 @@ async function request(url: string, role: string, cookieName: string) {
     secret: SECRET,
     salt: cookieName,
   });
-  return middleware(
+  return proxy(
     new NextRequest(url, { headers: { cookie: `${cookieName}=${token}` } }),
   );
 }
@@ -50,7 +50,7 @@ describe("/admin 접근 제한", () => {
   });
 
   it("로그인하지 않았으면 /board로 보낸다", async () => {
-    const res = await middleware(
+    const res = await proxy(
       new NextRequest("https://example.com/admin/users"),
     );
 
