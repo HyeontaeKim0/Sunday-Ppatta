@@ -9,7 +9,3 @@ function createPrismaClient() {
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
 globalForPrisma.prisma = prisma;
-
-export function getPrisma(): PrismaClient {
-  return prisma;
-}

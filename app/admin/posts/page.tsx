@@ -11,7 +11,7 @@ export default async function AdminPostsPage({
   searchParams: Promise<{ page?: string; category?: string }>;
 }) {
   const { page: pageParam, category } = await searchParams;
-  const page = Number(pageParam) || 1;
+  const page = Math.max(1, Math.floor(Number(pageParam)) || 1);
   const { posts, total, pages } = await getAdminPosts({ page, category });
 
   return (

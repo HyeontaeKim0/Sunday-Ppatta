@@ -1,4 +1,4 @@
-import { getPrisma } from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 import { notBlockedBy } from "@/lib/utils/blockFilter";
 import { getDisplayName } from "@/lib/utils/anonymousName";
 import type {
@@ -65,7 +65,7 @@ export async function createCommentNotifications({
   const recipients: { userId: string; type: NotificationType }[] = [];
 
   if (parentId) {
-    const parent = await getPrisma().boardComment.findUnique({
+    const parent = await prisma.boardComment.findUnique({
       where: { id: parentId },
       select: { authorId: true },
     });
@@ -77,7 +77,7 @@ export async function createCommentNotifications({
       });
     }
   } else {
-    const post = await getPrisma().boardPost.findUnique({
+    const post = await prisma.boardPost.findUnique({
       where: { id: postId },
       select: { authorId: true },
     });
@@ -94,7 +94,7 @@ export async function createCommentNotifications({
     return;
   }
 
-  await getPrisma().notification.createMany({
+  await prisma.notification.createMany({
     data: recipients.map((recipient) => ({
       userId: recipient.userId,
       type: recipient.type,
@@ -109,7 +109,7 @@ export async function getNotificationsForUser(
   userId: string,
   limit = 30,
 ): Promise<NotificationItem[]> {
-  const notifications = await getPrisma().notification.findMany({
+  const notifications = await prisma.notification.findMany({
     where: { userId, readAt: null, actor: notBlockedBy(userId) },
     orderBy: { createdAt: "desc" },
     take: limit,
@@ -122,7 +122,7 @@ export async function getNotificationsForUser(
 export async function getUnreadNotificationCount(
   userId: string,
 ): Promise<number> {
-  return getPrisma().notification.count({
+  return prisma.notification.count({
     where: { userId, readAt: null, actor: notBlockedBy(userId) },
   });
 }
@@ -141,7 +141,7 @@ export async function markNotificationsAsRead(
     return { updated: 0 };
   }
 
-  const result = await getPrisma().notification.updateMany({
+  const result = await prisma.notification.updateMany({
     where,
     data: { readAt: new Date() },
   });

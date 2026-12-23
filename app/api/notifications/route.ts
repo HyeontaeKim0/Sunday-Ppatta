@@ -38,13 +38,25 @@ export async function PATCH(request: Request) {
 
   try {
     const body = (await request.json()) as {
-      ids?: string[];
-      markAll?: boolean;
+      ids?: unknown;
+      markAll?: unknown;
     };
 
+    // 배열이 아니거나 문자열이 아닌 값이 섞이면 400으로 돌려준다.
+    const ids = body.ids;
+    if (
+      ids !== undefined &&
+      (!Array.isArray(ids) || ids.some((id) => typeof id !== "string"))
+    ) {
+      return NextResponse.json(
+        { error: "ids는 문자열 배열이어야 합니다." },
+        { status: 400 },
+      );
+    }
+
     const result = await markNotificationsAsRead(session.user.id, {
-      ids: body.ids,
-      markAll: body.markAll,
+      ids: ids as string[] | undefined,
+      markAll: body.markAll === true,
     });
 
     const unreadCount = await getUnreadNotificationCount(session.user.id);

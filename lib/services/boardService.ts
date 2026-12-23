@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import type { CreateBoardPostRequest } from "@/lib/types/BoardData";
 import { notBlockedBy } from "@/lib/utils/blockFilter";
@@ -233,7 +234,8 @@ export async function toggleBoardPostLike(
   });
 }
 
-export async function getBoardPostById(id: string) {
+// 같은 요청 안에서 메타데이터와 페이지가 함께 부르므로 한 번만 조회한다.
+export const getBoardPostById = cache(async (id: string) => {
   return prisma.boardPost.findUnique({
     where: { id },
     include: {
@@ -260,7 +262,7 @@ export async function getBoardPostById(id: string) {
       },
     },
   });
-}
+});
 
 export async function createBoardPost(
   data: CreateBoardPostRequest,

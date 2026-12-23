@@ -10,7 +10,7 @@ export default async function AdminUsersPage({
   searchParams: Promise<{ page?: string }>;
 }) {
   const { page: pageParam } = await searchParams;
-  const page = Number(pageParam) || 1;
+  const page = Math.max(1, Math.floor(Number(pageParam)) || 1);
   const { users, total, pages } = await getAdminUsers({ page });
 
   return (
