@@ -12,7 +12,7 @@ export const metadata: Metadata = { robots: { index: false } };
  * 로그인 직후에 거치는 길목. 화면은 없고 곧바로 다른 곳으로 보낸다.
  *  - 응원팀이 있으면 로그인하던 화면으로 돌아간다.
  *  - 로그인 전에 팀을 골라 두었으면(쿠키) 그 팀을 계정에 저장하고 돌아간다.
- *  - 팀이 없으면(새로 가입) 팀 선택 → 캘린더로 보낸다.
+ *  - 팀이 없으면(새로 가입) 팀을 고르게 한 뒤, 로그인하던 화면으로 돌려보낸다.
  */
 export default async function AfterLoginPage({
   searchParams,
@@ -36,5 +36,5 @@ export default async function AfterLoginPage({
     redirect(destination);
   }
 
-  redirect("/team?next=/home");
+  redirect(`/team?next=${encodeURIComponent(destination)}`);
 }
