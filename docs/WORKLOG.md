@@ -13,6 +13,7 @@
 - **무엇을**: 커밋: (커밋 후 기입)
   - `components/common/PageSkeleton.tsx`(회색 블록 뼈대, 실제 페이지와 같은 바깥 틀)와 `loading.tsx`를 `home`, `standings`, `board`, `board/[id]`, `hot`, `stadium`, `stadium/[id]`, `profile`에 추가.
   - 하단 탭을 누르는 동안 아이콘·글자가 시그니처 색이 되게 했다(`group-active`).
+  - 선택된 하단 탭 아이콘을 속이 찬 모양으로 바꿨다(`components/navBar/TabIcons.tsx`, lucide에 채움 버전이 없어 4개를 직접 그림). 선택 안 된 탭은 기존 선 아이콘. 캘린더·클립보드·핀·사람+펜 모양을 PNG로 렌더해 눈으로 확인했다. 폰 320·360·390px에서는 못 봤다.
 - **검증**: `next build` 성공(모두 동적 페이지 ƒ). 프로덕션 서버(`next start`)에서 `/standings` HTML에 뼈대가 들어가고, `/stadium`의 prefetch 요청(RSC) 응답에 뼈대가 들어 있는 것까지 확인. **폰(PWA)에서 실제로 빨라졌는지는 못 봤다. 서버가 뼈대 뒤에서 내용을 채우는 시간 자체는 그대로다.**
 - **남은 일·메모**: 체감이 부족하면 서버 시간을 줄여야 한다(세션 DB 조회 7번, `/board` 전체 조회 6번, DB 리전 확인). 개발 서버(`next dev`)에서는 prefetch가 꺼져 있어 효과가 안 보인다.
 
