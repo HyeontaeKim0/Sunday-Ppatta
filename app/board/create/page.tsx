@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, KeyboardEvent } from "react";
-import { Suspense } from "react";
+import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BOARD_CATEGORY_LABELS } from "@/lib/utils/BoardCategories";
-import PostImagePicker from "@/components/board/PostImagePicker";
+import PostFormFields from "@/components/board/PostFormFields";
+import { usePostDraft } from "@/components/board/usePostDraft";
 
 export default function CreateBoardPage() {
   // useSearchParams는 Suspense 안에서 써야 한다.
@@ -26,29 +26,12 @@ function CreateBoardForm() {
       ? presetCategory
       : "",
   );
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
-  const [tagInput, setTagInput] = useState("");
-  const [tags, setTags] = useState<string[]>(
+  const draft = usePostDraft(
     presetTag && presetTag.length <= 20 ? [presetTag] : [],
   );
-  const [images, setImages] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const handleTagKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if ((e.key === "Enter" || e.key === ",") && tagInput.trim()) {
-      e.preventDefault();
-      const newTag = tagInput.trim().replace(/^#/, "");
-      if (newTag && !tags.includes(newTag) && tags.length < 5) {
-        setTags([...tags, newTag]);
-      }
-      setTagInput("");
-    }
-  };
 
-  const removeTag = (tag: string) => {
-    setTags(tags.filter((t) => t !== tag));
-  };
-
+  const { title, content, tags, images } = draft;
   const isValid = category && title.trim() && content.trim();
 
   const handleSubmit = async () => {
@@ -107,82 +90,7 @@ function CreateBoardForm() {
             </div>
           </div>
 
-          {/* 제목 */}
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-bold text-[#333333]">
-              제목 <span className="text-red-400">*</span>
-            </label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="제목을 입력해주세요"
-              maxLength={100}
-              className="w-full border border-[#e5e5e5] rounded-lg px-4 py-3 text-sm text-[#111111] placeholder-[#a3a3a3] focus:outline-none focus:border-signature transition-colors"
-            />
-            <div className="text-right text-xs text-[#737373]">
-              {title.length}/100
-            </div>
-          </div>
-
-          {/* 이미지 */}
-          <PostImagePicker images={images} onChange={setImages} />
-
-          {/* 본문 */}
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-bold text-[#333333]">
-              내용 <span className="text-red-400">*</span>
-            </label>
-            <textarea
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="내용을 입력해주세요"
-              maxLength={3000}
-              rows={12}
-              className="w-full border border-[#e5e5e5] rounded-lg px-4 py-3 text-sm text-[#111111] placeholder-[#a3a3a3] focus:outline-none focus:border-signature transition-colors resize-none leading-relaxed"
-            />
-            <div className="text-right text-xs text-[#737373]">
-              {content.length}/3000
-            </div>
-          </div>
-
-          {/* 태그 */}
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-bold text-[#333333]">
-              태그{" "}
-              <span className="text-xs text-[#737373] font-normal">
-                (최대 5개, Enter 또는 쉼표로 추가)
-              </span>
-            </label>
-            <div className="flex flex-wrap items-center gap-2 border border-[#e5e5e5] rounded-lg px-4 py-3 min-h-[48px] focus-within:border-signature transition-colors">
-              {tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="flex items-center gap-1 text-xs text-[#333333] bg-[#f5f5f5] rounded-sm px-3 py-1"
-                >
-                  #{tag}
-                  <button
-                    type="button"
-                    onClick={() => removeTag(tag)}
-                    className="ml-1 text-[#333333] hover:text-red-400 transition-colors text-xs leading-none"
-                    aria-label={`${tag} 태그 삭제`}
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-              {tags.length < 5 && (
-                <input
-                  type="text"
-                  value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
-                  onKeyDown={handleTagKeyDown}
-                  placeholder={tags.length === 0 ? "#태그 입력" : ""}
-                  className="flex-1 min-w-[100px] text-sm text-[#111111] placeholder-[#a3a3a3] focus:outline-none bg-transparent"
-                />
-              )}
-            </div>
-          </div>
+          <PostFormFields draft={draft} />
         </div>
 
         {/* 버튼 */}

@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { BoardPostDetail } from "@/lib/types/BoardData";
+import { addTag } from "@/lib/utils/postTags";
 
 /** 글 수정 모드의 입력값과 저장·취소 동작. */
 export function usePostEditor(post: BoardPostDetail) {
@@ -18,10 +19,7 @@ export function usePostEditor(post: BoardPostDetail) {
   const onTagKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if ((e.key === "Enter" || e.key === ",") && tagInput.trim()) {
       e.preventDefault();
-      const newTag = tagInput.trim().replace(/^#/, "");
-      if (newTag && !tags.includes(newTag) && tags.length < 5) {
-        setTags([...tags, newTag]);
-      }
+      setTags(addTag(tags, tagInput));
       setTagInput("");
     }
   };

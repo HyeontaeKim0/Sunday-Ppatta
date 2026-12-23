@@ -1,34 +1,17 @@
 "use client";
 
-import { useState, KeyboardEvent } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import PostImagePicker from "@/components/board/PostImagePicker";
+import PostFormFields from "@/components/board/PostFormFields";
+import { usePostDraft } from "@/components/board/usePostDraft";
 
 export default function AdminNoticeCreatePage() {
   const router = useRouter();
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
-  const [tagInput, setTagInput] = useState("");
-  const [tags, setTags] = useState<string[]>([]);
-  const [images, setImages] = useState<string[]>([]);
+  const draft = usePostDraft();
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleTagKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if ((e.key === "Enter" || e.key === ",") && tagInput.trim()) {
-      e.preventDefault();
-      const newTag = tagInput.trim().replace(/^#/, "");
-      if (newTag && !tags.includes(newTag) && tags.length < 5) {
-        setTags([...tags, newTag]);
-      }
-      setTagInput("");
-    }
-  };
-
-  const removeTag = (tag: string) => {
-    setTags(tags.filter((t) => t !== tag));
-  };
-
+  const { title, content, tags, images } = draft;
   const isValid = title.trim() && content.trim();
 
   const handleSubmit = async () => {
@@ -87,78 +70,11 @@ export default function AdminNoticeCreatePage() {
           </span>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <label className="text-sm font-bold text-[#333333]">
-            제목 <span className="text-red-400">*</span>
-          </label>
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="공지 제목을 입력해주세요"
-            maxLength={100}
-            className="w-full rounded-xl border border-[#e5e5e5] px-4 py-3 text-sm text-[#111111] placeholder-[#a3a3a3] focus:border-[#000000] focus:outline-none transition-colors"
-          />
-          <div className="text-right text-xs text-[#737373]">
-            {title.length}/100
-          </div>
-        </div>
-
-        <PostImagePicker images={images} onChange={setImages} />
-
-        <div className="flex flex-col gap-2">
-          <label className="text-sm font-bold text-[#333333]">
-            내용 <span className="text-red-400">*</span>
-          </label>
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="공지 내용을 입력해주세요"
-            maxLength={3000}
-            rows={12}
-            className="w-full resize-none rounded-xl border border-[#e5e5e5] px-4 py-3 text-sm leading-relaxed text-[#111111] placeholder-[#a3a3a3] focus:border-[#000000] focus:outline-none transition-colors"
-          />
-          <div className="text-right text-xs text-[#737373]">
-            {content.length}/3000
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label className="text-sm font-bold text-[#333333]">
-            태그{" "}
-            <span className="text-xs font-normal text-[#737373]">
-              (최대 5개, Enter 또는 쉼표로 추가)
-            </span>
-          </label>
-          <div className="flex min-h-[48px] flex-wrap items-center gap-2 rounded-xl border border-[#e5e5e5] px-4 py-3 focus-within:border-[#000000] transition-colors">
-            {tags.map((tag) => (
-              <span
-                key={tag}
-                className="flex items-center gap-1 rounded-sm bg-[#f5f5f5] px-3 py-1 text-xs text-[#333333]"
-              >
-                #{tag}
-                <button
-                  type="button"
-                  onClick={() => removeTag(tag)}
-                  className="ml-1 text-xs leading-none text-[#333333] hover:text-red-400 transition-colors"
-                  aria-label={`${tag} 태그 삭제`}
-                >
-                  ×
-                </button>
-              </span>
-            ))}
-            {tags.length < 5 && (
-              <input
-                type="text"
-                value={tagInput}
-                onChange={(e) => setTagInput(e.target.value)}
-                onKeyDown={handleTagKeyDown}
-                placeholder={tags.length === 0 ? "#태그 입력" : ""}
-                className="min-w-[100px] flex-1 bg-transparent text-sm text-[#111111] placeholder-[#a3a3a3] focus:outline-none"
-              />
-            )}
-          </div>
-        </div>
+        <PostFormFields
+          draft={draft}
+          titlePlaceholder="공지 제목을 입력해주세요"
+          contentPlaceholder="공지 내용을 입력해주세요"
+        />
       </div>
 
       <div className="mt-4 flex gap-3">
