@@ -1,5 +1,6 @@
 "use client";
 
+import { SERVICE_NAME } from "@/lib/brand";
 import Link from "next/link";
 import { Modal, useOverlayState } from "@heroui/react";
 import type { UseOverlayStateReturn } from "@heroui/react";
@@ -33,14 +34,14 @@ export default function SSOModal({ state }: SSOModalProps) {
             </Modal.Header>
 
             <Modal.Body className="flex flex-col items-center gap-6 pb-4">
-              <span className="font-title text-4xl text-signature">PPATTA</span>
+              <span className="font-title text-4xl text-signature">{SERVICE_NAME}</span>
 
               <div className="flex flex-col items-center gap-1 text-center">
                 <Modal.Heading className="text-lg font-bold text-[#111111]">
                   로그인이 필요해요
                 </Modal.Heading>
                 <p className="text-sm text-[#737373]">
-                  PPATTA를 이용하려면 먼저 로그인해 주세요.
+                  {SERVICE_NAME}를 이용하려면 먼저 로그인해 주세요.
                 </p>
               </div>
 

@@ -1,8 +1,9 @@
 import { ImageResponse } from "next/og";
+import { SERVICE_NAME } from "@/lib/brand";
 import { BRAND_COLOR, loadOgFont, OG_SIZE } from "@/lib/og/assets";
 import { TEAMS } from "@/lib/utils/teams";
 
-export const alt = "PPATTA - 우리 팀 경기 일정과 야구 팬 커뮤니티";
+export const alt = `${SERVICE_NAME} - 우리 팀 경기 일정과 야구 팬 커뮤니티`;
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
@@ -27,7 +28,7 @@ export default async function Image() {
         }}
       >
         <div style={{ display: "flex", fontSize: 200, color: BRAND_COLOR }}>
-          PPATTA
+          {SERVICE_NAME}
         </div>
         <div style={{ display: "flex", fontSize: 46 }}>
           우리 팀 경기 일정과 야구 팬 커뮤니티

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LegalDoc, LegalList, LegalSection } from "@/components/legal/LegalDoc";
-import { CONTACT_EMAIL, EFFECTIVE_DATE, SERVICE_NAME } from "@/lib/legal";
+import { SERVICE_NAME } from "@/lib/brand";
+import { CONTACT_EMAIL, EFFECTIVE_DATE } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "개인정보처리방침",

@@ -3,6 +3,7 @@ import { Black_Han_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import NavBar from "@/components/navBar/NavBar";
 import BottomNav from "@/components/navBar/BottomNav";
+import { SERVICE_NAME } from "@/lib/brand";
 import SiteFooter from "@/components/common/SiteFooter";
 
 import { AuthSessionProvider } from "@/components/auth/session-provider";
@@ -34,13 +35,13 @@ const headingFont = Black_Han_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "PPATTA",
-    template: "%s - PPATTA",
+    default: SERVICE_NAME,
+    template: `%s - ${SERVICE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   // 아이폰 홈 화면에 추가할 때 아이콘 밑에 붙는 이름
   appleWebApp: {
-    title: "PPATTA",
+    title: SERVICE_NAME,
     startupImage: SPLASH_SCREENS.map(({ size, media }) => ({
       url: `/splash/${size}`,
       media,
@@ -51,13 +52,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "ko_KR",
-    siteName: "PPATTA",
-    title: "PPATTA",
+    siteName: SERVICE_NAME,
+    title: SERVICE_NAME,
     description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "PPATTA",
+    title: SERVICE_NAME,
     description: SITE_DESCRIPTION,
   },
   robots: {

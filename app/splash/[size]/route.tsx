@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { SERVICE_NAME } from "@/lib/brand";
 import { BRAND_COLOR, loadOgFont } from "@/lib/og/assets";
 import { SPLASH_SCREENS } from "@/lib/splash";
 
@@ -40,7 +41,7 @@ export async function GET(
             fontFamily: "Black Han Sans",
           }}
         >
-          PPATTA
+          {SERVICE_NAME}
         </div>
       </div>
     ),

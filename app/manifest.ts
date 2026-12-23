@@ -1,10 +1,11 @@
+import { SERVICE_NAME } from "@/lib/brand";
 import type { MetadataRoute } from "next";
 
 /** 홈 화면에 추가했을 때 앱처럼 열리게 한다. 오프라인·알림(service worker)은 아직 없다. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "PPATTA",
-    short_name: "PPATTA",
+    name: SERVICE_NAME,
+    short_name: SERVICE_NAME,
     description: "응원하는 팀의 경기 일정과 예매 링크, 그리고 야구 커뮤니티.",
     lang: "ko",
     start_url: "/home",

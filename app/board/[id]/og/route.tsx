@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { SERVICE_NAME } from "@/lib/brand";
 import { BRAND_COLOR, loadOgFont, OG_SIZE } from "@/lib/og/assets";
 import { prisma } from "@/lib/prisma";
 import { BOARD_CATEGORY_LABELS } from "@/lib/utils/BoardCategories";
@@ -58,7 +59,7 @@ export async function GET(
         </div>
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
           <div style={{ display: "flex", fontSize: 56, color: BRAND_COLOR }}>
-            PPATTA
+            {SERVICE_NAME}
           </div>
         </div>
       </div>
