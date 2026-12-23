@@ -159,6 +159,8 @@ model BoardComment {
   commentLikeCount  Int               @default(0)
   /// 답글이 달린 댓글을 지우면 행은 남기고(내용은 비움) 이 값만 채운다. 답글이 없으면 행을 지운다.
   deletedAt         DateTime?
+  /// 작성자가 내용을 고친 시각. 값이 있으면 화면에 "수정됨"을 보여 준다.
+  editedAt          DateTime?
   likes             BoardCommentLike[]
   notifications     Notification[]
   reports           Report[]

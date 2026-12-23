@@ -180,6 +180,7 @@ describe("presentBoardComments", () => {
         "depth",
         "id",
         "isDeleted",
+        "isEdited",
         "isLiked",
         "isMine",
         "isPostAuthor",
@@ -211,6 +212,21 @@ describe("presentBoardComments", () => {
     });
 
     expect(result.isMine).toBe(false);
+  });
+
+  it("수정한 댓글은 isEdited만 알리고 수정 시각은 내려주지 않는다", () => {
+    const edited = {
+      ...comment("c1", AUTHOR_ID),
+      editedAt: "2026-01-03T00:00:00.000Z",
+    } as RawBoardComment;
+    const [a, b] = presentBoardComments(
+      [edited, comment("c2", OTHER_ID)],
+      context,
+    );
+
+    expect(a.isEdited).toBe(true);
+    expect(b.isEdited).toBe(false);
+    expect(JSON.stringify(a)).not.toContain("editedAt");
   });
 
   describe("지워진 댓글", () => {

@@ -400,6 +400,15 @@ export async function createBoardComment({
   });
 }
 
+/** 댓글 내용을 고치고 수정 시각을 남긴다. 이미 삭제 표시된 댓글은 고치지 않는다(count 0). */
+export async function updateBoardComment(id: string, content: string) {
+  const result = await prisma.boardComment.updateMany({
+    where: { id, deletedAt: null },
+    data: { content, editedAt: new Date() },
+  });
+  return result.count > 0;
+}
+
 /**
  * 댓글을 지운다.
  * - 답글이 있으면 행은 남기고 내용을 비운 채 deletedAt만 채운다("삭제된 댓글입니다").

@@ -4,6 +4,7 @@ import {
   addReplyToTree,
   countAllComments,
   removeComment,
+  updateCommentContentInTree,
   updateCommentLikeInTree,
   withCommentDefaults,
 } from "./commentTree";
@@ -75,12 +76,21 @@ describe("commentTree", () => {
     expect(leaf?.commentLikeCount).toBe(3);
   });
 
+  it("깊은 곳의 댓글 내용을 바꾸고 수정됨으로 표시한다", () => {
+    const next = updateCommentContentInTree(tree(), "a1x", "새 내용");
+    const leaf = next[0].replies?.[0].replies?.[0];
+    expect(leaf?.content).toBe("새 내용");
+    expect(leaf?.isEdited).toBe(true);
+    expect(next[1].isEdited).toBeUndefined();
+  });
+
   it("새 댓글에 기본값을 채운다", () => {
     const raw = { id: "x" } as unknown as BoardComment;
     const out = withCommentDefaults(raw);
     expect(out.commentLikeCount).toBe(0);
     expect(out.isLiked).toBe(false);
     expect(out.isDeleted).toBe(false);
+    expect(out.isEdited).toBe(false);
     expect(out.replies).toEqual([]);
   });
 });

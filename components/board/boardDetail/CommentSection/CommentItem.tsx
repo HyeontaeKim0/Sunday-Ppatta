@@ -7,6 +7,7 @@ import DeleteConfirmModal from "@/components/common/DeleteConfirmModal";
 import ProfileAvatar from "@/components/team/ProfileAvatar";
 import type { BoardComment } from "@/lib/types/BoardData";
 import formatRelativeTime from "@/lib/utils/FormatRelativeTime";
+import CommentEditForm from "./CommentEditForm";
 import ReplyForm from "./ReplyForm";
 
 export default function CommentItem({
@@ -18,6 +19,7 @@ export default function CommentItem({
   onDelete,
   onReplyAdded,
   onLikeUpdated,
+  onEdited,
 }: {
   comment: BoardComment;
   postId: string;
@@ -27,6 +29,7 @@ export default function CommentItem({
   depth: number;
   onDelete: (id: string) => void;
   onReplyAdded: (parentId: string, newReply: BoardComment) => void;
+  onEdited: (commentId: string, content: string) => void;
   onLikeUpdated: (
     commentId: string,
     liked: boolean,
@@ -37,6 +40,7 @@ export default function CommentItem({
   const deleteModalState = useOverlayState();
   const [showReplyForm, setShowReplyForm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const [commentLikeCount, setCommentLikeCount] = useState(
     comment.commentLikeCount,
   );
@@ -113,6 +117,7 @@ export default function CommentItem({
           onDelete={onDelete}
           onReplyAdded={onReplyAdded}
           onLikeUpdated={onLikeUpdated}
+          onEdited={onEdited}
         />
       ))}
     </ul>
@@ -140,7 +145,7 @@ export default function CommentItem({
               isOperator={comment.author.role === "ADMIN"}
             />
           </div>
-          <div className="flex flex-col justify-between">
+          <div className="flex min-w-0 flex-1 flex-col justify-between">
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-semibold text-[#333333]">
                 {comment.author.displayName}
@@ -151,14 +156,28 @@ export default function CommentItem({
                 </span>
               )}
             </div>
-            <p className="text-sm text-[#111111] leading-relaxed whitespace-pre-wrap mt-1">
-              {comment.content}
-            </p>
+            {isEditing ? (
+              <CommentEditForm
+                postId={postId}
+                commentId={comment.id}
+                initialContent={comment.content}
+                onSaved={(content) => {
+                  onEdited(comment.id, content);
+                  setIsEditing(false);
+                }}
+                onCancel={() => setIsEditing(false)}
+              />
+            ) : (
+              <p className="text-sm text-[#111111] leading-relaxed whitespace-pre-wrap mt-1">
+                {comment.content}
+              </p>
+            )}
 
             <span className="text-xs text-[#737373] mt-1">
               {formatRelativeTime(comment.createdAt)}
+              {comment.isEdited && " · 수정됨"}
             </span>
-            <div className="flex items-center gap-2 mt-1">
+            <div className="flex items-center gap-2 mt-2">
               {/* 답글 버튼 - depth 0, 1만 가능 */}
               {depth < 2 && (
                 <button
@@ -177,6 +196,14 @@ export default function CommentItem({
                   commentId={comment.id}
                   currentUserId={currentUserId}
                 />
+              )}
+              {comment.isMine && !isEditing && (
+                <button
+                  onClick={() => setIsEditing(true)}
+                  className="text-xs text-[#737373] hover:text-signature transition-colors"
+                >
+                  수정
+                </button>
               )}
               {comment.isMine && (
                 <button

@@ -10,6 +10,7 @@ import {
   addReplyToTree,
   countAllComments,
   removeComment,
+  updateCommentContentInTree,
   updateCommentLikeInTree,
   withCommentDefaults,
 } from "./commentTree";
@@ -60,6 +61,10 @@ export default function CommentSection({
     );
   };
 
+  const handleEdited = (commentId: string, content: string) => {
+    setComments((prev) => updateCommentContentInTree(prev, commentId, content));
+  };
+
   return (
     <section className="flex flex-col gap-4">
       {/* 댓글 헤더 */}
@@ -106,6 +111,7 @@ export default function CommentSection({
               onDelete={handleDelete}
               onReplyAdded={handleReplyAdded}
               onLikeUpdated={handleLikeUpdated}
+              onEdited={handleEdited}
             />
           ))}
         </ul>

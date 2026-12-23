@@ -51,6 +51,7 @@ beforeEach(() => {
     authorTeam: "samsung",
     author: { id: "viewer-id", role: "USER" },
     deletedAt: null,
+    editedAt: null,
     replies: [],
   });
 });

@@ -63,6 +63,8 @@ export type RawBoardComment = {
   commentLikeCount?: number;
   /** 값이 있으면 지워진 댓글이다. 답글 때문에 행만 남아 있다. */
   deletedAt?: Date | string | null;
+  /** 값이 있으면 작성자가 내용을 고친 댓글이다. 시각은 내려주지 않고 여부만 알린다. */
+  editedAt?: Date | string | null;
   authorId: string;
   authorTeam?: string | null;
   author: RawAuthor;
@@ -90,33 +92,36 @@ export function presentBoardComments(
     blockedIds?: ReadonlySet<string>;
   },
 ): BoardComment[] {
-  return comments
-    .filter(isFullComment)
-    // 지워진 댓글은 작성자가 보이지 않으므로 차단 여부와 상관없이 남기고 답글을 이어 보여 준다.
-    .filter(
-      (comment) =>
-        comment.deletedAt || !context.blockedIds?.has(comment.authorId),
-    )
-    .map((comment) =>
-      comment.deletedAt
-        ? presentDeletedComment(comment, context)
-        : {
-            id: comment.id,
-            content: comment.content,
-            createdAt: comment.createdAt,
-            parentId: comment.parentId,
-            depth: comment.depth,
-            commentLikeCount: comment.commentLikeCount ?? 0,
-            isLiked: context.likedIds.has(comment.id),
-            isDeleted: false,
-            author: toPublicAuthor(comment.author, comment.authorTeam),
-            isMine:
-              context.viewerId !== undefined &&
-              context.viewerId === comment.authorId,
-            isPostAuthor: comment.authorId === context.postAuthorId,
-            replies: presentBoardComments(comment.replies ?? [], context),
-          },
-    );
+  return (
+    comments
+      .filter(isFullComment)
+      // 지워진 댓글은 작성자가 보이지 않으므로 차단 여부와 상관없이 남기고 답글을 이어 보여 준다.
+      .filter(
+        (comment) =>
+          comment.deletedAt || !context.blockedIds?.has(comment.authorId),
+      )
+      .map((comment) =>
+        comment.deletedAt
+          ? presentDeletedComment(comment, context)
+          : {
+              id: comment.id,
+              content: comment.content,
+              createdAt: comment.createdAt,
+              parentId: comment.parentId,
+              depth: comment.depth,
+              commentLikeCount: comment.commentLikeCount ?? 0,
+              isLiked: context.likedIds.has(comment.id),
+              isDeleted: false,
+              isEdited: Boolean(comment.editedAt),
+              author: toPublicAuthor(comment.author, comment.authorTeam),
+              isMine:
+                context.viewerId !== undefined &&
+                context.viewerId === comment.authorId,
+              isPostAuthor: comment.authorId === context.postAuthorId,
+              replies: presentBoardComments(comment.replies ?? [], context),
+            },
+      )
+  );
 }
 
 type CommentContext = Parameters<typeof presentBoardComments>[1];
@@ -135,6 +140,7 @@ function presentDeletedComment(
     commentLikeCount: 0,
     isLiked: false,
     isDeleted: true,
+    isEdited: false,
     author: { displayName: "", role: "USER", team: null },
     isMine: false,
     isPostAuthor: false,

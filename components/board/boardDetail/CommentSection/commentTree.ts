@@ -80,6 +80,26 @@ export function updateCommentLikeInTree(
   });
 }
 
+/** 댓글 내용을 새 값으로 바꾸고 수정됨으로 표시한다. */
+export function updateCommentContentInTree(
+  comments: BoardComment[],
+  commentId: string,
+  content: string,
+): BoardComment[] {
+  return comments.map((c) =>
+    c.id === commentId
+      ? { ...c, content, isEdited: true }
+      : {
+          ...c,
+          replies: updateCommentContentInTree(
+            c.replies ?? [],
+            commentId,
+            content,
+          ),
+        },
+  );
+}
+
 /** 방금 작성한 댓글을 화면용 기본값으로 채운다. */
 export function withCommentDefaults(comment: BoardComment): BoardComment {
   return {
@@ -87,6 +107,7 @@ export function withCommentDefaults(comment: BoardComment): BoardComment {
     commentLikeCount: comment.commentLikeCount ?? 0,
     isLiked: false,
     isDeleted: false,
+    isEdited: false,
     replies: comment.replies ?? [],
   };
 }
