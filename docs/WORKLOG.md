@@ -7,6 +7,17 @@
 
 ---
 
+## 2026-12-23 · 글 상세 컴포넌트 분리(`CommentSection`, `BoardDetailClient`)
+
+- **왜**: 리뷰에서 큰 컴포넌트(516줄, 414줄)로 지적됨. 동작은 바꾸지 않고 파일만 나눈다.
+- **무엇을**: `components/board/boardDetail/` 안에 컴포넌트마다 폴더를 만들었다. 각 폴더의 `index.tsx`가 기본 export라 `app/board/[id]/page.tsx`의 import는 그대로다. 커밋: (커밋 후 기입)
+  - `CommentSection/`: `index`(상태·조립 115줄), `CommentItem`, `ReplyForm`, `RootCommentForm`, `commentTree.ts`(트리 순수 함수)와 그 테스트.
+  - `BoardDetailClient/`: `index`(95줄), `PostHeader`, `PostBody`, `PostTags`, `AuthorActions`, `LikeShareBar`, `usePostEditor`, `useViewCount`.
+- **검증**: `npm test` 169개 통과(트리 함수 테스트 5개 추가), `tsc` 소스 오류 0, eslint 깨끗, prettier 적용. **브라우저에서 글 상세의 수정·삭제·좋아요·댓글·답글을 눌러 보는 것은 못 했다.**
+- **남은 일·메모**: 글쓰기 페이지 두 개(`board/create`, `admin/posts/create`) 통합은 아직이다. 렌더·핸들러 코드는 옮기기만 했고, 댓글 목록 입력창 분리와 좋아요 상태 위치만 구조가 달라졌다.
+
+---
+
 ## 2026-12-23 · 리뷰 낮음 항목: 작은 버그 정리
 
 - **왜**: 전체 리뷰에서 나온 "낮음" 항목 중 바로 고칠 수 있는 것.
