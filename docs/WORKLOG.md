@@ -10,7 +10,7 @@
 ## 2026-12-23 · 답글이 달린 댓글은 "삭제된 댓글입니다"로 남기기
 
 - **왜**: 부모 댓글을 지우면 DB 연쇄 삭제로 남이 쓴 답글까지 함께 사라졌다.
-- **무엇을**: 커밋: (커밋 후 기입)
+- **무엇을**: 커밋: `375f4ac`
   - **DB**: `BoardComment.deletedAt`(nullable) 추가, 마이그레이션 `20261223120000_add_comment_deleted_at`. **아직 어떤 DB에도 적용하지 않았다(`npm run db:deploy` 필요).**
   - **삭제 규칙**(`boardService.deleteBoardComment`, 트랜잭션): 답글이 있으면 행을 남기고 내용·좋아요를 비운 뒤 `deletedAt`만 채운다. 답글이 없으면 행을 지우고, 부모가 삭제 표시이면서 남은 답글이 없으면 부모도(조상까지) 지운다. 삭제 표시된 댓글의 열린 신고는 RESOLVED로 닫는다.
   - **관리자 신고 삭제**도 같은 함수를 쓴다. **회원 탈퇴는 그대로 연쇄 삭제**(내 댓글은 답글째 전부 삭제).
@@ -25,7 +25,7 @@
 ## 2026-12-23 · 글쓰기 페이지 두 개의 공통 부분 분리
 
 - **왜**: `board/create`와 `admin/posts/create`가 제목·사진·본문·태그 입력과 상태 관리를 거의 그대로 복사하고 있었다(리뷰의 구조 항목).
-- **무엇을**: 커밋: (커밋 후 기입)
+- **무엇을**: 커밋: `252f625`
   - `lib/utils/postTags.ts`: 태그 추가 규칙(`#` 제거, 중복·빈 값 무시, 최대 5개) + 테스트 4개. 글 상세의 수정 모드(`usePostEditor`)도 같은 함수를 쓴다.
   - `components/board/usePostDraft.ts`(입력 상태·태그 키 입력)와 `PostFormFields.tsx`(제목·사진·내용·태그 입력 칸).
   - 두 페이지는 카테고리 선택·버튼·제출 후 이동만 남겼다(213·186줄 → 121·102줄).
@@ -37,7 +37,7 @@
 ## 2026-12-23 · 글 상세 컴포넌트 분리(`CommentSection`, `BoardDetailClient`)
 
 - **왜**: 리뷰에서 큰 컴포넌트(516줄, 414줄)로 지적됨. 동작은 바꾸지 않고 파일만 나눈다.
-- **무엇을**: `components/board/boardDetail/` 안에 컴포넌트마다 폴더를 만들었다. 각 폴더의 `index.tsx`가 기본 export라 `app/board/[id]/page.tsx`의 import는 그대로다. 커밋: (커밋 후 기입)
+- **무엇을**: `components/board/boardDetail/` 안에 컴포넌트마다 폴더를 만들었다. 각 폴더의 `index.tsx`가 기본 export라 `app/board/[id]/page.tsx`의 import는 그대로다. 커밋: `b398db5`
   - `CommentSection/`: `index`(상태·조립 115줄), `CommentItem`, `ReplyForm`, `RootCommentForm`, `commentTree.ts`(트리 순수 함수)와 그 테스트.
   - `BoardDetailClient/`: `index`(95줄), `PostHeader`, `PostBody`, `PostTags`, `AuthorActions`, `LikeShareBar`, `usePostEditor`, `useViewCount`.
 - **검증**: `npm test` 169개 통과(트리 함수 테스트 5개 추가), `tsc` 소스 오류 0, eslint 깨끗, prettier 적용. **브라우저에서 글 상세의 수정·삭제·좋아요·댓글·답글을 눌러 보는 것은 못 했다.**
@@ -48,7 +48,7 @@
 ## 2026-12-23 · 리뷰 낮음 항목: 작은 버그 정리
 
 - **왜**: 전체 리뷰에서 나온 "낮음" 항목 중 바로 고칠 수 있는 것.
-- **무엇을**: (커밋 후 기입)
+- **무엇을**: `02dfeb1`
   - 관리자 글·회원 목록의 `page`가 0·음수·소수여도 1 이상의 정수로 보정한다.
   - 알림 PATCH는 `ids`가 문자열 배열이 아니면 400을 돌려주고, `markAll`은 `true`일 때만 전체 읽음으로 본다.
   - `getBoardPostById`를 React `cache`로 감싸 글 상세의 `generateMetadata`와 페이지가 같은 요청에서 한 번만 조회한다.
