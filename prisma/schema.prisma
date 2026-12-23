@@ -157,6 +157,8 @@ model BoardComment {
   replies           BoardComment[]    @relation("CommentReplies")
   depth             Int               @default(0)
   commentLikeCount  Int               @default(0)
+  /// 답글이 달린 댓글을 지우면 행은 남기고(내용은 비움) 이 값만 채운다. 답글이 없으면 행을 지운다.
+  deletedAt         DateTime?
   likes             BoardCommentLike[]
   notifications     Notification[]
   reports           Report[]

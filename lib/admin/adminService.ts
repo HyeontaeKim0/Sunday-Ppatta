@@ -107,7 +107,7 @@ export async function getAdminPosts({
           select: { email: true, nickname: true },
         },
         _count: {
-          select: { comments: true },
+          select: { comments: { where: { deletedAt: null } } },
         },
       },
     }),

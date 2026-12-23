@@ -1,19 +1,45 @@
 import type { BoardComment } from "@/lib/types/BoardData";
 
-/** 댓글 트리에서 댓글과 모든 답글의 개수를 센다. */
+/** 댓글 트리에서 지워지지 않은 댓글(답글 포함)의 개수를 센다. */
 export function countAllComments(comments: BoardComment[]): number {
   return comments.reduce((acc, c) => {
-    return acc + 1 + countAllComments(c.replies ?? []);
+    return acc + (c.isDeleted ? 0 : 1) + countAllComments(c.replies ?? []);
   }, 0);
 }
 
-export function deleteFromTree(
+/**
+ * 서버의 삭제 규칙을 화면에도 똑같이 적용한다.
+ * 답글이 있으면 "삭제된 댓글"로 바꾸고, 없으면 지운다. 지운 뒤 부모가 삭제 표시이고
+ * 남은 답글이 없으면 부모도 지운다.
+ */
+export function removeComment(
   comments: BoardComment[],
   id: string,
 ): BoardComment[] {
-  return comments
-    .filter((c) => c.id !== id)
-    .map((c) => ({ ...c, replies: deleteFromTree(c.replies ?? [], id) }));
+  return comments.flatMap((c) => {
+    if (c.id === id) {
+      if ((c.replies ?? []).length > 0) {
+        return [
+          {
+            ...c,
+            isDeleted: true,
+            content: "",
+            commentLikeCount: 0,
+            isLiked: false,
+            isMine: false,
+            isPostAuthor: false,
+          },
+        ];
+      }
+      return [];
+    }
+    const replies = removeComment(c.replies ?? [], id);
+    // 이 댓글이 삭제 표시인데 답글이 모두 사라졌다면 함께 정리한다.
+    if (c.isDeleted && replies.length === 0 && (c.replies ?? []).length > 0) {
+      return [];
+    }
+    return [{ ...c, replies }];
+  });
 }
 
 export function addReplyToTree(
@@ -60,6 +86,7 @@ export function withCommentDefaults(comment: BoardComment): BoardComment {
     ...comment,
     commentLikeCount: comment.commentLikeCount ?? 0,
     isLiked: false,
+    isDeleted: false,
     replies: comment.replies ?? [],
   };
 }

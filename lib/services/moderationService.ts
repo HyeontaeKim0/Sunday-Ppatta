@@ -13,6 +13,7 @@ const authorSelect = {
   authorTeam: true,
   author: { select: { role: true } },
 } as const;
+const commentSelect = { ...authorSelect, deletedAt: true } as const;
 
 /**
  * 글·댓글의 작성자. 없는 글·댓글이면 null. 작성자 id는 서버 안에서만 쓴다.
@@ -26,9 +27,11 @@ async function findContentAuthor(target: ContentTarget) {
       })
     : await prisma.boardComment.findUnique({
         where: { id: target.commentId },
-        select: authorSelect,
+        select: commentSelect,
       });
   if (!found) return null;
+  // 삭제된 댓글은 없는 것으로 본다(신고·차단 불가).
+  if ("deletedAt" in found && found.deletedAt) return null;
 
   return {
     authorId: found.authorId,

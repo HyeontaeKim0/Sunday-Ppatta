@@ -32,6 +32,8 @@ export type BoardComment = {
   depth: number;
   commentLikeCount: number;
   isLiked?: boolean;
+  /** true면 지워진 댓글이다. 내용·작성자는 비어 있고 답글만 이어진다. */
+  isDeleted: boolean;
   author: PublicAuthor;
   isMine: boolean;
   isPostAuthor: boolean;

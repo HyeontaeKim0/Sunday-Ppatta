@@ -1,6 +1,7 @@
 import ProfileAvatar from "@/components/team/ProfileAvatar";
 import type { BoardPostDetail } from "@/lib/types/BoardData";
 import { BOARD_CATEGORY_LABELS } from "@/lib/utils/BoardCategories";
+import { countAllComments } from "../CommentSection/commentTree";
 import formatDate from "@/lib/utils/formatDate";
 import type { PostEditor } from "./usePostEditor";
 
@@ -105,7 +106,7 @@ export default function PostHeader({
             >
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             </svg>
-            {post.comments.length}
+            {countAllComments(post.comments)}
           </span>
         </div>
       </div>

@@ -40,9 +40,9 @@ describe("presentBoardPost", () => {
   });
 
   it("글을 쓸 때의 팀을 내려준다", () => {
-    expect(presentBoardPost({ ...rawPost, authorTeam: "kia" }).author.team).toBe(
-      "kia",
-    );
+    expect(
+      presentBoardPost({ ...rawPost, authorTeam: "kia" }).author.team,
+    ).toBe("kia");
   });
 
   it("팀을 달고 쓴 관리자 글은 일반 팬처럼 내려간다", () => {
@@ -114,7 +114,9 @@ describe("presentBoardComments", () => {
 
   it("댓글 트리 어디에도 작성자 id가 남지 않는다 (익명성 회귀 방지)", () => {
     const tree = [
-      comment("c1", AUTHOR_ID, [comment("c2", OTHER_ID, [comment("c3", AUTHOR_ID)])]),
+      comment("c1", AUTHOR_ID, [
+        comment("c2", OTHER_ID, [comment("c3", AUTHOR_ID)]),
+      ]),
     ];
 
     const json = JSON.stringify(presentBoardComments(tree, context));
@@ -177,6 +179,7 @@ describe("presentBoardComments", () => {
         "createdAt",
         "depth",
         "id",
+        "isDeleted",
         "isLiked",
         "isMine",
         "isPostAuthor",
@@ -208,5 +211,47 @@ describe("presentBoardComments", () => {
     });
 
     expect(result.isMine).toBe(false);
+  });
+
+  describe("지워진 댓글", () => {
+    const deleted = (replies: RawBoardComment[] = []) => ({
+      ...comment("c1", AUTHOR_ID, replies),
+      deletedAt: "2026-01-02T00:00:00.000Z",
+    });
+
+    it("내용·작성자·좋아요를 비우고 답글은 그대로 이어 준다", () => {
+      const [result] = presentBoardComments(
+        [deleted([comment("c2", OTHER_ID)])],
+        context,
+      );
+
+      expect(result.isDeleted).toBe(true);
+      expect(result.content).toBe("");
+      expect(result.author.displayName).toBe("");
+      expect(result.isMine).toBe(false);
+      expect(result.commentLikeCount).toBe(0);
+      expect(result.replies.map((r) => r.id)).toEqual(["c2"]);
+    });
+
+    it("작성자 id가 응답에 남지 않는다 (익명성 회귀 방지)", () => {
+      const json = JSON.stringify(
+        presentBoardComments([deleted([comment("c2", OTHER_ID)])], {
+          ...context,
+          viewerId: AUTHOR_ID,
+        }),
+      );
+
+      expect(json).not.toContain(AUTHOR_ID);
+    });
+
+    it("작성자를 차단했어도 지워진 댓글과 그 답글은 가리지 않는다", () => {
+      const result = presentBoardComments(
+        [deleted([comment("c2", OTHER_ID)])],
+        { ...context, blockedIds: new Set([AUTHOR_ID]) },
+      );
+
+      expect(result).toHaveLength(1);
+      expect(result[0].replies).toHaveLength(1);
+    });
   });
 });

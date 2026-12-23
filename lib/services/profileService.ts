@@ -9,14 +9,14 @@ export async function getUserBoardPosts(authorId: string) {
     orderBy: { createdAt: "desc" },
     include: {
       author: { select: authorSelect },
-      _count: { select: { comments: true } },
+      _count: { select: { comments: { where: { deletedAt: null } } } },
     },
   });
 }
 
 export async function getUserBoardComments(authorId: string) {
   return prisma.boardComment.findMany({
-    where: { authorId },
+    where: { authorId, deletedAt: null },
     orderBy: { createdAt: "desc" },
     include: {
       post: { select: { id: true, title: true } },
@@ -32,7 +32,7 @@ export async function getUserLikedPosts(userId: string) {
       post: {
         include: {
           author: { select: authorSelect },
-          _count: { select: { comments: true } },
+          _count: { select: { comments: { where: { deletedAt: null } } } },
         },
       },
     },

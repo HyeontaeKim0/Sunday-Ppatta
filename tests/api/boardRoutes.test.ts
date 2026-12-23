@@ -50,6 +50,7 @@ beforeEach(() => {
     authorId: "viewer-id",
     authorTeam: "samsung",
     author: { id: "viewer-id", role: "USER" },
+    deletedAt: null,
     replies: [],
   });
 });
@@ -93,6 +94,16 @@ describe("POST /api/board/[id]/comments", () => {
     vi.mocked(getBoardCommentParent).mockResolvedValue({
       postId: "other-post",
       depth: 0,
+      deletedAt: null,
+    });
+    await expectRejected({ content: "내용", parentId: "c0" }, 404);
+  });
+
+  it("삭제된 댓글에는 답글을 달 수 없다", async () => {
+    vi.mocked(getBoardCommentParent).mockResolvedValue({
+      postId: "post1",
+      depth: 0,
+      deletedAt: new Date(),
     });
     await expectRejected({ content: "내용", parentId: "c0" }, 404);
   });
@@ -101,6 +112,7 @@ describe("POST /api/board/[id]/comments", () => {
     vi.mocked(getBoardCommentParent).mockResolvedValue({
       postId: "post1",
       depth: 2,
+      deletedAt: null,
     });
     await expectRejected({ content: "내용", parentId: "c0" }, 400);
   });
@@ -121,6 +133,7 @@ describe("POST /api/board/[id]/comments", () => {
     vi.mocked(getBoardCommentParent).mockResolvedValue({
       postId: "post1",
       depth: 1,
+      deletedAt: null,
     });
 
     const res = await postComment({ content: " 내용 ", parentId: "c0" });

@@ -99,6 +99,35 @@ export default function CommentItem({
         ? "ml-8 pl-4 border-l-2 border-[#e5e5e5]"
         : "";
 
+  // 대댓글
+  const repliesList = comment.replies && comment.replies.length > 0 && (
+    <ul className="flex flex-col">
+      {comment.replies.map((reply) => (
+        <CommentItem
+          key={reply.id}
+          comment={reply}
+          postId={postId}
+          currentUserId={currentUserId}
+          ensureAuth={ensureAuth}
+          depth={depth + 1}
+          onDelete={onDelete}
+          onReplyAdded={onReplyAdded}
+          onLikeUpdated={onLikeUpdated}
+        />
+      ))}
+    </ul>
+  );
+
+  // 지워진 댓글은 자리만 남기고 답글을 이어서 보여 준다.
+  if (comment.isDeleted) {
+    return (
+      <li id={`comment-${comment.id}`} className={indentClass}>
+        <p className="py-3 text-sm text-[#a3a3a3]">삭제된 댓글입니다.</p>
+        {repliesList}
+      </li>
+    );
+  }
+
   return (
     <li id={`comment-${comment.id}`} className={indentClass}>
       <div className="flex gap-3 py-3">
@@ -196,24 +225,7 @@ export default function CommentItem({
         />
       )}
 
-      {/* 대댓글 렌더링 */}
-      {comment.replies && comment.replies.length > 0 && (
-        <ul className="flex flex-col">
-          {comment.replies.map((reply) => (
-            <CommentItem
-              key={reply.id}
-              comment={reply}
-              postId={postId}
-              currentUserId={currentUserId}
-              ensureAuth={ensureAuth}
-              depth={depth + 1}
-              onDelete={onDelete}
-              onReplyAdded={onReplyAdded}
-              onLikeUpdated={onLikeUpdated}
-            />
-          ))}
-        </ul>
-      )}
+      {repliesList}
 
       <DeleteConfirmModal
         state={deleteModalState}

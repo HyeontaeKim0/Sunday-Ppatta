@@ -36,7 +36,7 @@ export async function getBoardPosts(
     orderBy: { createdAt: "desc" },
     include: {
       author: { select: authorSelect },
-      _count: { select: { comments: true } },
+      _count: { select: { comments: { where: { deletedAt: null } } } },
     },
   });
 }
@@ -68,7 +68,7 @@ export async function getHotBoardPosts(limit = 50, viewerId?: string) {
     },
     include: {
       author: { select: authorSelect },
-      _count: { select: { comments: true } },
+      _count: { select: { comments: { where: { deletedAt: null } } } },
     },
   });
 
@@ -371,7 +371,7 @@ export async function getBoardPostAuthorId(
 export async function getBoardCommentParent(commentId: string) {
   return prisma.boardComment.findUnique({
     where: { id: commentId },
-    select: { postId: true, depth: true },
+    select: { postId: true, depth: true, deletedAt: true },
   });
 }
 
@@ -400,6 +400,52 @@ export async function createBoardComment({
   });
 }
 
+/**
+ * 댓글을 지운다.
+ * - 답글이 있으면 행은 남기고 내용을 비운 채 deletedAt만 채운다("삭제된 댓글입니다").
+ * - 답글이 없으면 행을 지운다. 그 부모가 이미 삭제 표시이고 남은 답글이 없으면 함께 지운다.
+ * 삭제 표시된 댓글은 항상 살아 있는 답글이 하나 이상 있다는 규칙을 지킨다.
+ * 회원 탈퇴는 이 함수를 쓰지 않고 연쇄 삭제로 모두 지운다.
+ */
 export async function deleteBoardComment(id: string) {
-  return prisma.boardComment.delete({ where: { id } });
+  return prisma.$transaction(async (tx) => {
+    const target = await tx.boardComment.findUnique({
+      where: { id },
+      select: { parentId: true, deletedAt: true, _count: { select: { replies: true } } },
+    });
+    if (!target || target.deletedAt) return { removed: false as const };
+
+    if (target._count.replies > 0) {
+      await tx.boardComment.update({
+        where: { id },
+        data: { deletedAt: new Date(), content: "", commentLikeCount: 0 },
+      });
+      await tx.boardCommentLike.deleteMany({ where: { commentId: id } });
+      // 지워진 댓글에 대한 신고는 처리된 것으로 닫는다.
+      await tx.report.updateMany({
+        where: { commentId: id, status: "OPEN" },
+        data: { status: "RESOLVED", resolvedAt: new Date() },
+      });
+      return { removed: true as const, soft: true };
+    }
+
+    await tx.boardComment.delete({ where: { id } });
+
+    // 지워진 부모의 마지막 답글이었다면 부모도 정리한다.
+    let parentId = target.parentId;
+    while (parentId) {
+      const parent = await tx.boardComment.findUnique({
+        where: { id: parentId },
+        select: {
+          parentId: true,
+          deletedAt: true,
+          _count: { select: { replies: true } },
+        },
+      });
+      if (!parent || !parent.deletedAt || parent._count.replies > 0) break;
+      await tx.boardComment.delete({ where: { id: parentId } });
+      parentId = parent.parentId;
+    }
+    return { removed: true as const, soft: false };
+  });
 }

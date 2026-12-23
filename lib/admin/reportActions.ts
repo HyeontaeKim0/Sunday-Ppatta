@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
 import { prisma } from "@/lib/prisma";
+import { deleteBoardComment } from "@/lib/services/boardService";
 import { deletePostAndImages } from "@/lib/services/deletionService";
 
-/** 신고된 글·댓글을 삭제한다. 신고 기록은 글·댓글과 함께 지워진다(연쇄 삭제). */
+/** 신고된 글·댓글을 삭제한다. 글은 신고 기록과 함께 지워진다(연쇄 삭제). 답글이 달린 댓글은 "삭제된 댓글"로 남고 신고는 처리됨으로 닫힌다. */
 export async function deleteReportedContentAction(reportId: string) {
   await requireAdmin();
   const report = await prisma.report.findUnique({
@@ -17,7 +18,7 @@ export async function deleteReportedContentAction(reportId: string) {
   if (report.postId) {
     await deletePostAndImages(report.postId);
   } else if (report.commentId) {
-    await prisma.boardComment.delete({ where: { id: report.commentId } });
+    await deleteBoardComment(report.commentId);
   }
   revalidatePath("/admin/reports");
 }

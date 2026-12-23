@@ -53,7 +53,7 @@ export async function POST(
     if (parentId) {
       const parent = await getBoardCommentParent(parentId);
       // 다른 글의 댓글은 없는 것으로 취급한다.
-      if (!parent || parent.postId !== postId) {
+      if (!parent || parent.postId !== postId || parent.deletedAt) {
         return NextResponse.json(
           { error: "답글을 달 댓글을 찾을 수 없습니다." },
           { status: 404 },

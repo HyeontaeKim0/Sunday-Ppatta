@@ -9,7 +9,7 @@ import RootCommentForm from "./RootCommentForm";
 import {
   addReplyToTree,
   countAllComments,
-  deleteFromTree,
+  removeComment,
   updateCommentLikeInTree,
   withCommentDefaults,
 } from "./commentTree";
@@ -39,7 +39,7 @@ export default function CommentSection({
   };
 
   const handleDelete = (id: string) => {
-    setComments((prev) => deleteFromTree(prev, id));
+    setComments((prev) => removeComment(prev, id));
     router.refresh();
   };
 

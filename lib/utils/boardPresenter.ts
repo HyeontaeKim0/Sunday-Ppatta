@@ -61,6 +61,8 @@ export type RawBoardComment = {
   parentId: string | null;
   depth: number;
   commentLikeCount?: number;
+  /** 값이 있으면 지워진 댓글이다. 답글 때문에 행만 남아 있다. */
+  deletedAt?: Date | string | null;
   authorId: string;
   authorTeam?: string | null;
   author: RawAuthor;
@@ -90,19 +92,52 @@ export function presentBoardComments(
 ): BoardComment[] {
   return comments
     .filter(isFullComment)
-    .filter((comment) => !context.blockedIds?.has(comment.authorId))
-    .map((comment) => ({
-      id: comment.id,
-      content: comment.content,
-      createdAt: comment.createdAt,
-      parentId: comment.parentId,
-      depth: comment.depth,
-      commentLikeCount: comment.commentLikeCount ?? 0,
-      isLiked: context.likedIds.has(comment.id),
-      author: toPublicAuthor(comment.author, comment.authorTeam),
-      isMine:
-        context.viewerId !== undefined && context.viewerId === comment.authorId,
-      isPostAuthor: comment.authorId === context.postAuthorId,
-      replies: presentBoardComments(comment.replies ?? [], context),
-    }));
+    // 지워진 댓글은 작성자가 보이지 않으므로 차단 여부와 상관없이 남기고 답글을 이어 보여 준다.
+    .filter(
+      (comment) =>
+        comment.deletedAt || !context.blockedIds?.has(comment.authorId),
+    )
+    .map((comment) =>
+      comment.deletedAt
+        ? presentDeletedComment(comment, context)
+        : {
+            id: comment.id,
+            content: comment.content,
+            createdAt: comment.createdAt,
+            parentId: comment.parentId,
+            depth: comment.depth,
+            commentLikeCount: comment.commentLikeCount ?? 0,
+            isLiked: context.likedIds.has(comment.id),
+            isDeleted: false,
+            author: toPublicAuthor(comment.author, comment.authorTeam),
+            isMine:
+              context.viewerId !== undefined &&
+              context.viewerId === comment.authorId,
+            isPostAuthor: comment.authorId === context.postAuthorId,
+            replies: presentBoardComments(comment.replies ?? [], context),
+          },
+    );
+}
+
+type CommentContext = Parameters<typeof presentBoardComments>[1];
+
+/** 지워진 댓글: 내용·작성자·좋아요를 서버에서 비우고 답글 트리만 남긴다. */
+function presentDeletedComment(
+  comment: RawBoardComment,
+  context: CommentContext,
+): BoardComment {
+  return {
+    id: comment.id,
+    content: "",
+    createdAt: comment.createdAt,
+    parentId: comment.parentId,
+    depth: comment.depth,
+    commentLikeCount: 0,
+    isLiked: false,
+    isDeleted: true,
+    author: { displayName: "", role: "USER", team: null },
+    isMine: false,
+    isPostAuthor: false,
+    replies: presentBoardComments(comment.replies ?? [], context),
+  };
 }
