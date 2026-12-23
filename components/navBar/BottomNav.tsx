@@ -7,7 +7,7 @@ import SSOModal, { useOverlayState } from "@/components/auth/SSOModal";
 import { isNavActive, navItems } from "./navItems";
 
 const navItemClassName =
-  "flex flex-col items-center justify-center gap-0.5 flex-1 h-full active:bg-[#f5f5f5] transition-colors";
+  "group flex flex-col items-center justify-center gap-0.5 flex-1 h-full active:bg-[#f5f5f5] transition-colors";
 
 export default function BottomNav() {
   const pathname = usePathname();
@@ -30,8 +30,8 @@ export default function BottomNav() {
                   onClick={loginModalState.open}
                   className={navItemClassName}
                 >
-                  <Icon className="text-[#737373]" />
-                  <span className="text-[10px] font-semibold text-[#737373]">
+                  <Icon className="text-[#737373] group-active:text-signature" />
+                  <span className="text-[10px] font-semibold text-[#737373] group-active:text-signature">
                     {item.label}
                   </span>
                 </button>
@@ -45,11 +45,17 @@ export default function BottomNav() {
                 className={navItemClassName}
               >
                 <Icon
-                  className={isActive ? "text-signature" : "text-[#737373]"}
+                  className={
+                    isActive
+                      ? "text-signature"
+                      : "text-[#737373] group-active:text-signature"
+                  }
                 />
                 <span
                   className={`text-[10px] font-semibold ${
-                    isActive ? "text-signature" : "text-[#737373]"
+                    isActive
+                      ? "text-signature"
+                      : "text-[#737373] group-active:text-signature"
                   }`}
                 >
                   {item.label}
