@@ -45,8 +45,12 @@ export function useStadiumPlaces(
         if (cancelled || !mapEl.current) return;
         if (stadiums.length === 0) return setFailed(true);
 
-        const lat = Number(stadiums[0].y);
-        const lng = Number(stadiums[0].x);
+        // 이름이 정확히 같은 장소를 우선한다(비슷한 이름이 여러 곳 잡히는 구장 대비).
+        const main =
+          stadiums.find((place) => place.place_name === stadiumName) ??
+          stadiums[0];
+        const lat = Number(main.y);
+        const lng = Number(main.x);
         const center = new maps.LatLng(lat, lng);
         const map = new maps.Map(mapEl.current, { center, level: 4 });
         new maps.Marker({ map, position: center, title: stadiumName });

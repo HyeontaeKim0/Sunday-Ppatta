@@ -11,7 +11,7 @@ export const STADIUMS = [
     id: "jamsil",
     city: "잠실",
     name: "서울올림픽주경기장",
-    mapQuery: "잠실올림픽주경기장",
+    mapQuery: "잠실종합운동장 올림픽주경기장",
   },
   { id: "gocheok", city: "고척", name: "고척 스카이돔" },
   { id: "incheon", city: "인천", name: "인천SSG랜더스필드" },
