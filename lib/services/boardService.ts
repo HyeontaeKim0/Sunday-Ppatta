@@ -299,10 +299,6 @@ export async function updateBoardPost(
   });
 }
 
-export async function deleteBoardPost(id: string) {
-  return prisma.boardPost.delete({ where: { id } });
-}
-
 export async function getLikedCommentIdsForPost(
   postId: string,
   userId: string,

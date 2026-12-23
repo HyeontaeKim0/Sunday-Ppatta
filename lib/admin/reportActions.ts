@@ -1,15 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { auth } from "@/auth";
+import { requireAdmin } from "@/lib/admin/requireAdmin";
 import { prisma } from "@/lib/prisma";
-
-async function requireAdmin() {
-  const session = await auth();
-  if (!session || session.user.role !== "ADMIN") {
-    throw new Error("권한이 없습니다.");
-  }
-}
+import { deletePostAndImages } from "@/lib/services/deletionService";
 
 /** 신고된 글·댓글을 삭제한다. 신고 기록은 글·댓글과 함께 지워진다(연쇄 삭제). */
 export async function deleteReportedContentAction(reportId: string) {
@@ -21,7 +15,7 @@ export async function deleteReportedContentAction(reportId: string) {
   if (!report) return;
 
   if (report.postId) {
-    await prisma.boardPost.delete({ where: { id: report.postId } });
+    await deletePostAndImages(report.postId);
   } else if (report.commentId) {
     await prisma.boardComment.delete({ where: { id: report.commentId } });
   }

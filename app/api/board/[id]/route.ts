@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import {
-  getBoardPostById,
-  updateBoardPost,
-  deleteBoardPost,
-} from "@/lib/services/boardService";
+import { getBoardPostById, updateBoardPost } from "@/lib/services/boardService";
+import { deletePostAndImages } from "@/lib/services/deletionService";
 import type { CreateBoardPostRequest } from "@/lib/types/BoardData";
 import { presentBoardPost } from "@/lib/utils/boardPresenter";
 import {
@@ -20,7 +17,10 @@ export async function PATCH(
   const session = await auth();
 
   if (!session?.user?.id) {
-    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
+    return NextResponse.json(
+      { error: "로그인이 필요합니다." },
+      { status: 401 },
+    );
   }
 
   const { id } = await params;
@@ -70,7 +70,10 @@ export async function DELETE(
   const session = await auth();
 
   if (!session?.user?.id) {
-    return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
+    return NextResponse.json(
+      { error: "로그인이 필요합니다." },
+      { status: 401 },
+    );
   }
 
   const { id } = await params;
@@ -92,7 +95,7 @@ export async function DELETE(
       );
     }
 
-    await deleteBoardPost(id);
+    await deletePostAndImages(id);
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json(

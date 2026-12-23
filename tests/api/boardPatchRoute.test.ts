@@ -1,13 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { auth } from "@/auth";
-import { PATCH } from "@/app/api/board/[id]/route";
+import { DELETE, PATCH } from "@/app/api/board/[id]/route";
 import { getBoardPostById, updateBoardPost } from "@/lib/services/boardService";
+import { deletePostAndImages } from "@/lib/services/deletionService";
 
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/services/boardService", () => ({
   getBoardPostById: vi.fn(),
   updateBoardPost: vi.fn(),
-  deleteBoardPost: vi.fn(),
+}));
+vi.mock("@/lib/services/deletionService", () => ({
+  deletePostAndImages: vi.fn(),
 }));
 vi.mock("@/lib/utils/boardPresenter", () => ({
   presentBoardPost: vi.fn(() => ({ id: "post1" })),
@@ -60,5 +63,31 @@ describe("PATCH /api/board/[id]", () => {
     const res = await patch("free");
     expect(res.status).toBe(200);
     expect(updateBoardPost).toHaveBeenCalledOnce();
+  });
+});
+
+describe("DELETE /api/board/[id]", () => {
+  const remove = () =>
+    DELETE(
+      new Request("http://localhost/api/board/post1", { method: "DELETE" }),
+      {
+        params: Promise.resolve({ id: "post1" }),
+      },
+    );
+
+  it("작성자는 글을 지우고 사진도 함께 지운다", async () => {
+    asUser("USER");
+    const res = await remove();
+    expect(res.status).toBe(200);
+    expect(deletePostAndImages).toHaveBeenCalledWith("post1");
+  });
+
+  it("다른 사람의 글은 지울 수 없다", async () => {
+    vi.mocked(auth).mockResolvedValue({
+      user: { id: "someone-else", role: "USER" },
+    } as unknown as Awaited<ReturnType<typeof auth>>);
+    const res = await remove();
+    expect(res.status).toBe(403);
+    expect(deletePostAndImages).not.toHaveBeenCalled();
   });
 });
