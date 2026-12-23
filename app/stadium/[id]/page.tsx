@@ -7,7 +7,7 @@ import StadiumMap from "@/components/stadium/StadiumMap";
 import { auth } from "@/auth";
 import { getBoardPosts } from "@/lib/services/boardService";
 import { presentBoardPosts } from "@/lib/utils/boardPresenter";
-import { findStadium, getMapQuery } from "@/lib/utils/stadiums";
+import { findStadium, getMapQuery, getStadiumTags } from "@/lib/utils/stadiums";
 
 // 후기는 계속 늘어나므로 요청할 때마다 읽는다.
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ export default async function StadiumPage({
 
   const viewerId = (await auth())?.user?.id;
   const posts = presentBoardPosts(
-    await getBoardPosts(undefined, stadium.name, viewerId),
+    await getBoardPosts(undefined, getStadiumTags(stadium.name), viewerId),
   );
   const writeHref = `/board/create?category=food&tag=${encodeURIComponent(stadium.name)}`;
 

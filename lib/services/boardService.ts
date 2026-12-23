@@ -21,13 +21,15 @@ export type BoardCommentLikeResult = {
 /** viewerId를 주면 그 사람이 차단한 사용자의 글은 뺀다. */
 export async function getBoardPosts(
   category?: string,
-  tag?: string,
+  tag?: string | string[],
   viewerId?: string,
 ) {
+  // 태그가 여럿이면 그중 하나라도 붙은 글을 모두 가져온다(구장 이름이 바뀐 경우).
+  const tags = tag ? [tag].flat() : [];
   return prisma.boardPost.findMany({
     where: {
       ...(category ? { category } : {}),
-      ...(tag ? { tags: { has: tag } } : {}),
+      ...(tags.length > 0 ? { tags: { hasSome: tags } } : {}),
       ...(viewerId ? { author: notBlockedBy(viewerId) } : {}),
     },
     orderBy: { createdAt: "desc" },

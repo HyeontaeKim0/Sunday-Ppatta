@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { HOT_FILTER } from "@/lib/utils/BoardCategories";
+import { getStadiumTags } from "@/lib/utils/stadiums";
 
 import CreatePostButton from "@/components/board/createPost/Button";
 import BoardSideFilters from "@/components/board/sideFilters/SideFilters";
@@ -42,7 +43,9 @@ export default async function BoardPage({
   // 구장 필터(태그)는 구장먹거리에서만 쓴다.
   const filteredPosts =
     category === "food" && tag
-      ? byCategory.filter((p) => p.tags.includes(tag))
+      ? byCategory.filter((p) =>
+          getStadiumTags(tag).some((name) => p.tags.includes(name)),
+        )
       : byCategory;
 
   const categories = allPosts.reduce(

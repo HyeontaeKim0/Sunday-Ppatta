@@ -25,6 +25,16 @@ export const STADIUMS = [
 
 export type Stadium = (typeof STADIUMS)[number];
 
+/** 구장 이름이 바뀌기 전에 후기 글에 붙은 태그. 현재 이름 → 옛 이름들. */
+const LEGACY_STADIUM_TAGS: Record<string, string[]> = {
+  서울올림픽주경기장: ["잠실야구장"],
+};
+
+/** 이 구장 태그로 볼 수 있는 모든 이름(현재 이름 + 옛 이름). 후기 글을 찾을 때 쓴다. */
+export function getStadiumTags(name: string): string[] {
+  return [name, ...(LEGACY_STADIUM_TAGS[name] ?? [])];
+}
+
 export function findStadium(id: string | null | undefined) {
   return STADIUMS.find((stadium) => stadium.id === id);
 }

@@ -44,7 +44,10 @@ export async function PATCH(
 
     const body = (await request.json()) as CreateBoardPostRequest;
 
-    const validationError = validateBoardPostBody(body);
+    // 공지는 관리자만 쓰고 고칠 수 있다(작성할 때와 같은 규칙).
+    const validationError = validateBoardPostBody(body, {
+      allowNotice: session.user.role === "ADMIN",
+    });
     if (validationError) {
       return NextResponse.json({ error: validationError }, { status: 400 });
     }
