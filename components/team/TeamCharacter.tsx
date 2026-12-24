@@ -30,7 +30,10 @@ export default function TeamCharacter({
       width={254}
       height={121}
       unoptimized
-      className="h-16 w-auto max-w-full object-contain object-bottom"
+      // LG는 쌍둥이라 혼자 옆으로 넓다. 낮추고 위를 비워 다른 팀과 바닥을 맞춘다.
+      className={`w-auto max-w-full object-contain object-bottom ${
+        found.code === "lg" ? "mt-3 h-[53px]" : "h-16"
+      }`}
     />
   );
 }
