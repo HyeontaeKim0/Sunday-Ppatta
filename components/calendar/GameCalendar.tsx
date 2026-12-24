@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { preload } from "react-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import TeamCharacter from "@/components/team/TeamCharacter";
+import TeamCharacter, { characterSrc } from "@/components/team/TeamCharacter";
 import { buildMonthWeeks } from "@/lib/games/calendar";
 import { getGames, getResult, getStartDate } from "@/lib/games/games";
 import { getStadiumLabel } from "@/lib/utils/stadiums";
@@ -41,6 +42,15 @@ export default function GameCalendar({
   const hasResults = record.승 + record.무 + record.패 > 0;
 
   const weeks = buildMonthWeeks(year, month, games, teamCode);
+
+  // 날짜를 누른 뒤에 받으면 캐릭터가 늦게 뜨므로, 이 달에 나올 그림을 미리 받는다.
+  for (const game of games) {
+    for (const code of [game.home, game.away]) {
+      preload(characterSrc(code, getResult(game, code) ?? "예정"), {
+        as: "image",
+      });
+    }
+  }
 
   const move = (delta: number) => {
     const next = new Date(Date.UTC(year, month - 1 + delta, 1));
