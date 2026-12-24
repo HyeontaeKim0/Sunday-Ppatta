@@ -6,8 +6,6 @@ import HomeSwitch from "@/components/navBar/HomeSwitch";
 import GameCalendar from "@/components/calendar/GameCalendar";
 import TeamPicker from "@/components/team/TeamPicker";
 import { getTodayKST } from "@/lib/utils/kstDate";
-import NextGameCard from "@/components/calendar/NextGameCard";
-import { getNextGame } from "@/lib/games/games";
 import { findTeam, TEAM_COOKIE } from "@/lib/utils/teams";
 
 export const metadata: Metadata = {
@@ -39,10 +37,6 @@ export default async function HomePage() {
                 팀 변경
               </Link>
             </div>
-            <NextGameCard
-              teamCode={team.code}
-              next={getNextGame(team.code, today)}
-            />
             {/* <p className="rounded-sm bg-[#f5f5f5] px-3 py-2 text-sm font-semibold">
               2027 일정은 8월 29일까지(팀당 135경기)만 발표됐어요. 나머지와 경기 시간은 발표되면 올릴게요.
             </p> */}

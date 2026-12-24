@@ -2,7 +2,7 @@ import { findTeam, TEAMS, type TeamCode } from "@/lib/utils/teams";
 
 /**
  * 구장 목록. name은 지도 검색어로도 쓰이고 후기 글의 태그가 되므로 20자 이내로 둔다.
- * city는 teams.ts의 stadium 값과 같아야 팀과 이어진다.
+ * city는 teams.ts의 stadium 값과 같아야 팀과 이어진다. label은 경기 카드에 쓰는 짧은 표기.
  */
 export const STADIUMS = [
   // 2027시즌부터 LG·두산의 홈. id와 city는 URL·팀 연결·짧은 표기 때문에 "잠실" 그대로 둔다.
@@ -10,17 +10,48 @@ export const STADIUMS = [
   {
     id: "jamsil",
     city: "잠실",
+    label: "잠실 · 올림픽주경기장",
     name: "서울올림픽주경기장",
     mapQuery: "잠실종합운동장 올림픽주경기장",
   },
-  { id: "gocheok", city: "고척", name: "고척 스카이돔" },
-  { id: "incheon", city: "인천", name: "인천SSG랜더스필드" },
-  { id: "suwon", city: "수원", name: "수원 KT 위즈 파크" },
-  { id: "daejeon", city: "대전", name: "대전 한화생명 볼파크" },
-  { id: "daegu", city: "대구", name: "대구삼성라이온즈파크" },
-  { id: "gwangju", city: "광주", name: "광주-기아 챔피언스 필드" },
-  { id: "sajik", city: "사직", name: "사직야구장" },
-  { id: "changwon", city: "창원", name: "창원NC파크" },
+  {
+    id: "gocheok",
+    city: "고척",
+    label: "고척 · 스카이돔",
+    name: "고척 스카이돔",
+  },
+  {
+    id: "incheon",
+    city: "인천",
+    label: "인천 · 랜더스필드",
+    name: "인천SSG랜더스필드",
+  },
+  {
+    id: "suwon",
+    city: "수원",
+    label: "수원 · KT 위즈 파크",
+    name: "수원 KT 위즈 파크",
+  },
+  {
+    id: "daejeon",
+    city: "대전",
+    label: "대전 · 한화생명 볼파크",
+    name: "대전 한화생명 볼파크",
+  },
+  {
+    id: "daegu",
+    city: "대구",
+    label: "대구 · 라이온즈파크",
+    name: "대구삼성라이온즈파크",
+  },
+  {
+    id: "gwangju",
+    city: "광주",
+    label: "광주 · 챔피언스필드",
+    name: "광주-기아 챔피언스 필드",
+  },
+  { id: "sajik", city: "사직", label: "사직야구장", name: "사직야구장" },
+  { id: "changwon", city: "창원", label: "창원 · NC파크", name: "창원NC파크" },
 ] as const;
 
 export type Stadium = (typeof STADIUMS)[number];
@@ -42,6 +73,14 @@ export function findStadium(id: string | null | undefined) {
 export function getStadiumByTeam(code: TeamCode): Stadium | undefined {
   const city = findTeam(code)?.stadium;
   return STADIUMS.find((stadium) => stadium.city === city);
+}
+
+/** 경기 카드의 "도시 · 구장" 표기. 2026시즌까지의 잠실 경기는 잠실야구장에서 열렸다. */
+export function getStadiumLabel(home: TeamCode, date: string): string {
+  const stadium = getStadiumByTeam(home)!;
+  return stadium.id === "jamsil" && date < "2027"
+    ? "잠실야구장"
+    : stadium.label;
 }
 
 /** 이 구장을 홈으로 쓰는 팀들 */

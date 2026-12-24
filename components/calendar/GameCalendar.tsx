@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import TeamMark from "@/components/team/TeamMark";
+import TeamCharacter from "@/components/team/TeamCharacter";
+import { buildMonthWeeks } from "@/lib/games/calendar";
 import { getGames, getResult, getStartDate } from "@/lib/games/games";
+import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
 
-const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
 
 export default function GameCalendar({
   teamCode,
@@ -38,9 +40,7 @@ export default function GameCalendar({
   }
   const hasResults = record.승 + record.무 + record.패 > 0;
 
-  const prefix = `${year}-${String(month).padStart(2, "0")}`;
-  const firstWeekday = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
-  const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const weeks = buildMonthWeeks(year, month, games, teamCode);
 
   const move = (delta: number) => {
     const next = new Date(Date.UTC(year, month - 1 + delta, 1));
@@ -83,168 +83,200 @@ export default function GameCalendar({
         </button>
       </div>
 
-      <p className="flex items-center justify-end gap-3 text-xs text-[#737373]">
-        <span className="flex items-center gap-1">
-          <span className="rounded-sm border border-[#a3a3a3] bg-white px-1 text-[10px] font-bold leading-4 text-[#111111]">
-            상대
-          </span>
-          홈 경기
-        </span>
-        <span className="flex items-center gap-1">
-          <span
-            style={{ backgroundColor: mine.color, borderColor: mine.color }}
-            className="rounded-sm border px-1 text-[10px] font-bold leading-4 text-white"
-          >
-            상대
-          </span>
-          원정 경기
-        </span>
-      </p>
-
-      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-xl bg-[#e5e5e5] border border-[#e5e5e5]">
-        {WEEKDAYS.map((weekday) => (
-          <div
-            key={weekday}
-            // 요일 줄은 팀 색을 옅게 깔아 달력의 머리를 구분한다.
-            style={{
-              backgroundColor: `color-mix(in srgb, ${mine.color} 12%, white)`,
-            }}
-            className="py-2 text-center text-xs font-semibold text-[#525252]"
-          >
-            {weekday}
-          </div>
-        ))}
-        {Array.from({ length: firstWeekday }, (_, i) => (
-          <div key={`blank-${i}`} className="bg-white" />
-        ))}
-        {Array.from({ length: days }, (_, i) => {
-          const date = `${prefix}-${String(i + 1).padStart(2, "0")}`;
-          const dayGame = gamesByDate.get(date)?.[0];
-          const isHome = dayGame?.home === teamCode;
-          const opponent = findTeam(isHome ? dayGame?.away : dayGame?.home);
-
-          return (
-            <button
-              key={date}
-              type="button"
-              disabled={!dayGame}
-              onClick={() => setSelected(date)}
-              className={`relative flex flex-col items-center gap-1 bg-white min-h-16 py-1.5 ${
-                dayGame ? "cursor-pointer" : ""
-              }`}
-            >
-              {/* 선택 표시는 칸 안쪽에 둥글게 그려, 달력 바깥 모서리에 잘리지 않게 한다. */}
-              {date === selected && (
-                <span
-                  aria-hidden
-                  style={{ borderColor: mine.color }}
-                  className="pointer-events-none absolute inset-[3px] rounded-lg border-2"
-                />
-              )}
-              <span
-                className={`text-xs ${
-                  date === today
-                    ? "font-bold underline underline-offset-4"
-                    : date < today
-                      ? "text-[#737373]"
-                      : ""
-                }`}
+      {/* 선 없는 월 달력. 한 시리즈는 띠 하나로 이어 그린다(홈: 흰 바탕에 테두리, 원정: 팀 색 채움 — 흰 유니폼이 홈). */}
+      <div className="rounded-xl bg-white px-1 py-2">
+        <div className="grid grid-cols-7 pb-1 text-center text-xs text-[#737373]">
+          {WEEKDAYS.map((weekday) => (
+            <span key={weekday}>{weekday}</span>
+          ))}
+        </div>
+        {weeks.map((week, w) => (
+          <div key={w} className="grid grid-cols-7 grid-rows-[auto_auto] py-1">
+            {week.series.map((series) => (
+              <div
+                key={series.start}
+                aria-hidden
+                style={{
+                  gridColumn: `${series.start + 1} / span ${series.length}`,
+                  gridRow: 2,
+                  ...(!series.isHome
+                    ? {
+                        backgroundColor: `color-mix(in srgb, ${mine.color} 16%, white)`,
+                      }
+                    : {
+                        border: `1.5px solid color-mix(in srgb, ${mine.color} 45%, white)`,
+                      }),
+                }}
+                className="mx-0.5 flex h-11 justify-center overflow-hidden rounded-lg pt-1 text-xs font-bold leading-4"
               >
-                {i + 1}
-              </span>
-              {opponent && (
-                <span
-                  className={`rounded-sm border px-1 text-[11px] font-bold leading-5 ${
-                    isHome
-                      ? "bg-white text-[#111111] border-[#a3a3a3]"
-                      : "text-white"
+                {findTeam(series.opponent)!.short}
+              </div>
+            ))}
+            {week.days.map((date, i) => {
+              if (!date) return null;
+              const dayGames = gamesByDate.get(date);
+              const isSelected = date === selected;
+
+              return (
+                <button
+                  key={date}
+                  type="button"
+                  disabled={!dayGames}
+                  onClick={() => setSelected(date)}
+                  aria-label={`${month}월 ${Number(date.slice(8))}일`}
+                  aria-pressed={isSelected}
+                  style={{ gridColumn: i + 1, gridRow: "1 / span 2" }}
+                  className={`relative flex flex-col items-center ${
+                    dayGames ? "cursor-pointer" : ""
                   }`}
-                  style={
-                    isHome
-                      ? undefined
-                      : { backgroundColor: mine.color, borderColor: mine.color }
-                  }
                 >
-                  {opponent.short}
-                </span>
-              )}
-              {gamesByDate.get(date)?.map((g) => {
-                const result = getResult(g, teamCode);
-                if (!result) return null;
-                return (
                   <span
-                    key={g.id}
-                    className={`text-[11px] leading-none ${
-                      result === "승"
-                        ? "font-bold text-[#111111]"
-                        : "text-[#737373]"
+                    style={
+                      isSelected ? { backgroundColor: mine.color } : undefined
+                    }
+                    className={`flex h-7 w-7 items-center justify-center rounded-full text-xs ${
+                      isSelected
+                        ? "font-bold text-white"
+                        : dayGames
+                          ? "text-[#111111]"
+                          : "text-[#a3a3a3]"
+                    } ${date === today ? "font-bold underline underline-offset-4" : ""}`}
+                  >
+                    {Number(date.slice(8))}
+                  </span>
+                  {/* 띠의 아랫줄: 지난 경기는 결과, 예정 경기는 점 */}
+                  <span
+                    className={`flex items-end gap-0.5 text-xs leading-4 ${
+                      week.series.length > 0 ? "h-11 pb-1" : "h-1"
                     }`}
                   >
-                    {result}
+                    {dayGames?.map((g) => {
+                      const result = getResult(g, teamCode);
+                      return (
+                        <span
+                          key={g.id}
+                          style={
+                            result === "승" ? { color: mine.color } : undefined
+                          }
+                          className={
+                            result === "승"
+                              ? "font-extrabold"
+                              : result === "무"
+                                ? "text-[#525252]"
+                                : "text-[#a3a3a3]"
+                          }
+                        >
+                          {result ?? "·"}
+                        </span>
+                      );
+                    })}
                   </span>
-                );
-              })}
-            </button>
-          );
-        })}
-        {/* 마지막 주의 남는 칸. 비워 두면 격자선 색(회색)이 그대로 보인다. */}
-        {Array.from(
-          { length: (7 - ((firstWeekday + days) % 7)) % 7 },
-          (_, i) => (
-            <div key={`trailing-${i}`} className="bg-white" />
-          ),
-        )}
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </div>
 
       {selectedGames.length > 0 ? (
         selectedGames.map((game) => {
           const home = findTeam(game.home)!;
-          const away = findTeam(game.away)!;
-          const rival = game.home === teamCode ? away : home;
+          const rival = findTeam(
+            game.home === teamCode ? game.away : game.home,
+          )!;
+          const day = new Date(`${game.date}T00:00:00Z`).getUTCDay();
+          const played = game.homeScore !== null;
+          const daysLeft = Math.round(
+            (Date.parse(game.date) - Date.parse(today)) / 86_400_000,
+          );
+          // 왼쪽은 응원팀, 오른쪽은 상대팀. 점수도 같은 순서다.
+          const sides = [mine, rival].map((team) => ({
+            team,
+            isHome: team.code === game.home,
+            score: team.code === game.home ? game.homeScore : game.awayScore,
+            result: getResult(game, team.code),
+          }));
+          const [left, right] = sides.map((side) => (
+            <div
+              key={side.team.code}
+              className="flex min-w-0 flex-col items-center gap-2"
+            >
+              <TeamCharacter
+                team={side.team.code}
+                result={side.result ?? "예정"}
+              />
+              <div className="flex flex-col items-center">
+                <span className="text-base font-bold leading-6">
+                  {side.team.short}
+                </span>
+                <span className="text-xs text-[#8b95a1]">
+                  {side.isHome ? "홈" : "원정"}
+                </span>
+              </div>
+            </div>
+          ));
 
           return (
-            <div
-              key={game.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-[#e5e5e5] bg-white p-4"
-            >
-              <div className="flex min-w-0 flex-col gap-3">
-                {game.series && (
-                  <span className="text-sm font-bold">{game.series}</span>
+            <div key={game.id} className="rounded-2xl bg-white px-4 py-4">
+              <p className="text-center text-xs text-[#8b95a1]">
+                {game.series && `${game.series} · `}
+                {month}월 {Number(game.date.slice(8))}일(
+                {WEEKDAYS[(day + 6) % 7]}){game.time && ` ${game.time}`} ·{" "}
+                {getStadiumLabel(game.home, game.date)}
+              </p>
+
+              <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                {left}
+                {played ? (
+                  <p className="flex items-center gap-2 font-title text-3xl leading-none">
+                    <span
+                      className={
+                        sides[0].result === "패" ? "text-[#b0b8c1]" : ""
+                      }
+                    >
+                      {sides[0].score}
+                    </span>
+                    <span className="text-xl text-[#b0b8c1]">:</span>
+                    <span
+                      className={
+                        sides[1].result === "패" ? "text-[#b0b8c1]" : ""
+                      }
+                    >
+                      {sides[1].score}
+                    </span>
+                  </p>
+                ) : (
+                  // VS 위에 작게 D-day를 얹는다.
+                  <div className="flex flex-col items-center gap-1.5">
+                    {daysLeft >= 0 && (
+                      <span
+                        style={{ color: mine.color }}
+                        className="font-title text-sm leading-none"
+                      >
+                        {daysLeft === 0 ? "D-DAY" : `D-${daysLeft}`}
+                      </span>
+                    )}
+                    <span className="font-title text-3xl leading-none text-[#b0b8c1]">
+                      VS
+                    </span>
+                  </div>
                 )}
-                <span className="text-sm text-[#737373]">
-                  {month}월 {Number(game.date.slice(8))}일 ·{" "}
-                  {game.time && `${game.time} · `}
-                  {home.stadium}
-                </span>
-                <span className="text-lg font-bold">
-                  {/* 좁은 화면에서는 캐릭터와 한 줄에 들어가도록 짧은 이름을 쓴다. */}
-                  <span className="sm:hidden">{away.short}</span>
-                  <span className="hidden sm:inline">{away.name}</span>{" "}
-                  {game.awayScore !== null && `${game.awayScore} `}
-                  <span className="text-[#737373]">:</span>{" "}
-                  {game.homeScore !== null && `${game.homeScore} `}
-                  <span className="sm:hidden">{home.short}</span>
-                  <span className="hidden sm:inline">{home.name}</span>
-                </span>
-                <span className="text-sm text-[#737373]">
-                  원정 {away.short} · 홈 {home.short}
-                </span>
-                {game.homeScore === null && home.ticketUrl && (
-                  <a
-                    href={home.ticketUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm font-semibold underline underline-offset-2"
-                  >
-                    예매하기
-                  </a>
-                )}
+                {right}
               </div>
-              {/* 왼쪽은 응원팀, 오른쪽은 상대팀 */}
-              <div className="flex shrink-0 items-center gap-2">
-                <TeamMark team={mine.code} size={56} />
-                <TeamMark team={rival.code} size={56} />
-              </div>
+
+              {!played && home.ticketUrl && (
+                <a
+                  href={home.ticketUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    backgroundColor: `color-mix(in srgb, ${mine.color} 12%, white)`,
+                  }}
+                  className="mt-4 flex h-11 items-center justify-center rounded-xl text-sm font-bold"
+                >
+                  예매하기
+                </a>
+              )}
             </div>
           );
         })
