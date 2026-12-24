@@ -1,11 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { preload } from "react-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import TeamCharacter, { characterSrc } from "@/components/team/TeamCharacter";
 import { buildMonthWeeks } from "@/lib/games/calendar";
-import { getGames, getResult, getStartDate } from "@/lib/games/games";
+import {
+  getGames,
+  getLastGameDate,
+  getResult,
+  getStartDate,
+} from "@/lib/games/games";
 import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
 
@@ -40,6 +46,12 @@ export default function GameCalendar({
     if (result) record[result]++;
   }
   const hasResults = record.승 + record.무 + record.패 > 0;
+  const homeCount = games.filter((game) => game.home === teamCode).length;
+  const summary = [
+    { label: "경기", count: games.length },
+    { label: "홈", count: homeCount },
+    { label: "원정", count: games.length - homeCount },
+  ];
 
   const weeks = buildMonthWeeks(year, month, games, teamCode);
 
@@ -52,14 +64,42 @@ export default function GameCalendar({
     }
   }
 
+  const restImage = `/characters/${teamCode}-full.png`;
+  preload(restImage, { as: "image" });
+
   const move = (delta: number) => {
     const next = new Date(Date.UTC(year, month - 1 + delta, 1));
-    setYear(next.getUTCFullYear());
-    setMonth(next.getUTCMonth() + 1);
-    setSelected("");
+    const nextYear = next.getUTCFullYear();
+    const nextMonth = next.getUTCMonth() + 1;
+    // 넘긴 달의 첫 경기를 바로 보여 준다.
+    const [firstDate] = getGames(nextYear, nextMonth)
+      .filter((game) => game.home === teamCode || game.away === teamCode)
+      .map((game) => game.date)
+      .sort();
+    setYear(nextYear);
+    setMonth(nextMonth);
+    setSelected(firstDate ?? "");
   };
 
   const selectedGames = gamesByDate.get(selected) ?? [];
+  // 경기 카드 대신 보여 줄 안내. 달 전체가 비었으면 날짜를 누르지 않아도 보인다.
+  let rest: { date?: string; message: string } | null = null;
+  if (games.length === 0) {
+    const yearMonth = `${year}-${String(month).padStart(2, "0")}`;
+    rest = {
+      message: [12, 1, 2].includes(month)
+        ? "비시즌이에요"
+        : yearMonth > getLastGameDate(teamCode).slice(0, 7)
+          ? "아직 일정이 나오지 않았어요"
+          : "등록된 경기가 없어요",
+    };
+  } else if (selected && selectedGames.length === 0) {
+    const day = new Date(`${selected}T00:00:00Z`).getUTCDay();
+    rest = {
+      date: `${month}월 ${Number(selected.slice(8))}일(${WEEKDAYS[(day + 6) % 7]})`,
+      message: "야구 없는 날이에요",
+    };
+  }
 
   return (
     <div className="flex flex-col gap-4 mt-5">
@@ -92,6 +132,17 @@ export default function GameCalendar({
           <ChevronRight className="w-5 h-5" />
         </button>
       </div>
+
+      {games.length > 0 && (
+        <dl className="grid grid-cols-3 divide-x divide-[#f2f4f6] rounded-xl bg-white py-3 text-center">
+          {summary.map(({ label, count }) => (
+            <div key={label} className="flex flex-col items-center gap-1">
+              <dt className="text-xs text-[#8b95a1]">{label}</dt>
+              <dd className="font-title text-xl leading-none">{count}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       {/* 선 없는 월 달력. 한 시리즈는 띠 하나로 이어 그린다(홈: 흰 바탕에 테두리, 원정: 팀 색 채움 — 흰 유니폼이 홈). */}
       <div className="rounded-xl bg-white px-1 py-2">
@@ -131,14 +182,11 @@ export default function GameCalendar({
                 <button
                   key={date}
                   type="button"
-                  disabled={!dayGames}
                   onClick={() => setSelected(date)}
                   aria-label={`${month}월 ${Number(date.slice(8))}일`}
                   aria-pressed={isSelected}
                   style={{ gridColumn: i + 1, gridRow: "1 / span 2" }}
-                  className={`relative flex flex-col items-center ${
-                    dayGames ? "cursor-pointer" : ""
-                  }`}
+                  className="relative flex cursor-pointer flex-col items-center"
                 >
                   <span
                     style={
@@ -188,7 +236,21 @@ export default function GameCalendar({
         ))}
       </div>
 
-      {selectedGames.length > 0 ? (
+      {rest ? (
+        <div className="rounded-2xl bg-white px-4 py-4 text-center">
+          {rest.date && <p className="text-xs text-[#8b95a1]">{rest.date}</p>}
+          <Image
+            src={restImage}
+            alt=""
+            width={300}
+            height={340}
+            unoptimized
+            loading="eager"
+            className="mt-4 h-28 w-full object-contain object-bottom"
+          />
+          <p className="mt-3 text-base font-bold">{rest.message}</p>
+        </div>
+      ) : (
         selectedGames.map((game) => {
           const home = findTeam(game.home)!;
           const rival = findTeam(
@@ -290,10 +352,6 @@ export default function GameCalendar({
             </div>
           );
         })
-      ) : (
-        <p className="text-sm text-[#737373]">
-          경기가 있는 날을 누르면 자세히 나와요.
-        </p>
       )}
     </div>
   );
