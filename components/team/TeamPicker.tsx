@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { saveTeam } from "@/app/team/actions";
-import TeamMark from "@/components/team/TeamMark";
 import { TEAMS } from "@/lib/utils/teams";
 
 export default function TeamPicker({
@@ -56,8 +56,16 @@ export default function TeamPicker({
                 : "border-[#d4d4d4] hover:border-(--team-color)"
             }`}
           >
-            <span className="py-5">
-              <TeamMark team={team.code} size={72} />
+            <span className="flex w-full justify-center px-3 pt-4 pb-3">
+              <Image
+                src={`/characters/${team.code}-full.png`}
+                alt=""
+                width={300}
+                height={340}
+                unoptimized
+                loading="eager"
+                className="h-28 w-full object-contain object-bottom"
+              />
             </span>
             <span
               style={
