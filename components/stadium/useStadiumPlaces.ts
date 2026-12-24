@@ -23,6 +23,10 @@ export function useStadiumPlaces(
   const clickRef = useRef(onMarkerClick);
   const [places, setPlaces] = useState<Place[]>([]);
   const [failed, setFailed] = useState(false);
+  // 길찾기 링크의 출발지로 쓰는 구장 좌표
+  const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(
+    null,
+  );
   // 터치 기기에서는 지도를 기본으로 고정한다. 지도 위에서 시작한 스크롤이 지도만 움직여서
   // 페이지가 안 내려가기 때문이다.
   const [touch, setTouch] = useState(false);
@@ -54,6 +58,15 @@ export function useStadiumPlaces(
         const center = new maps.LatLng(lat, lng);
         const map = new maps.Map(mapEl.current, { center, level: 4 });
         new maps.Marker({ map, position: center, title: stadiumName });
+        // 선택한 매장과 함께 보일 때 어느 핀이 구장인지 알 수 있게 라벨을 단다.
+        new maps.CustomOverlay({
+          map,
+          position: center,
+          yAnchor: 3.1,
+          content:
+            '<div style="padding:2px 8px;border-radius:9999px;background:#111;color:#fff;font-size:11px;font-weight:600;white-space:nowrap">구장</div>',
+        });
+        setOrigin({ lat, lng });
         interactiveApi.current = (on) => {
           map.setDraggable(on);
           map.setZoomable(on);
@@ -65,11 +78,14 @@ export function useStadiumPlaces(
         }
 
         let markers: { setMap: (map: unknown) => void }[] = [];
+        let line: { setMap: (map: unknown) => void } | null = null;
         markersApi.current = (list, focusId) => {
           markers.forEach((marker) => marker.setMap(null));
+          line?.setMap(null);
+          line = null;
           const bounds = new maps.LatLngBounds();
           bounds.extend(center);
-          // 매장을 고르면 그 매장 하나만 크게 보여 준다. 고르지 않으면 전부 보여 준다.
+          // 매장을 고르면 그 매장 하나만 보여 준다. 고르지 않으면 전부 보여 준다.
           const focus = list.find((place) => place.id === focusId);
           markers = (focus ? [focus] : list).map((place) => {
             const position = new maps.LatLng(Number(place.y), Number(place.x));
@@ -85,8 +101,18 @@ export function useStadiumPlaces(
             return marker;
           });
           if (focus) {
-            map.setCenter(new maps.LatLng(Number(focus.y), Number(focus.x)));
-            map.setLevel(2);
+            // 구장과 매장이 한 화면에 들어오게 맞추고, 둘을 점선으로 이어 거리를 보여 준다.
+            line = new maps.Polyline({
+              map,
+              path: [center, new maps.LatLng(Number(focus.y), Number(focus.x))],
+              strokeWeight: 3,
+              strokeColor: "#555555",
+              strokeOpacity: 0.8,
+              strokeStyle: "dash",
+            });
+            map.setBounds(bounds, 30, 30, 30, 30);
+            // 구장 안 매장처럼 서로 너무 가까우면 지나치게 확대되므로 한도를 둔다.
+            if (map.getLevel() < 3) map.setLevel(3);
           } else {
             map.setBounds(bounds);
           }
@@ -160,6 +186,7 @@ export function useStadiumPlaces(
   return {
     key,
     mapEl,
+    origin,
     places,
     failed,
     touch,

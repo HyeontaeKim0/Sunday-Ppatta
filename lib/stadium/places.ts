@@ -48,6 +48,23 @@ export function stadiumSpot(place: Pick<KakaoPlace, "id" | "place_name">) {
   return [floorOf(place), side].filter(Boolean).join(" · ");
 }
 
+/**
+ * 직선 거리로 걸어서 걸리는 시간(분). 실제 길은 직선보다 돌아가므로 1.3배로 잡고,
+ * 보행 속도는 분당 67m(시속 약 4km)로 본다. 어림값이라 화면에는 "약"을 붙인다.
+ */
+export function walkMinutes(straightMeters: number) {
+  return Math.max(1, Math.round((straightMeters * 1.3) / 67));
+}
+
+type Point = { name: string; lat: number; lng: number };
+
+/** 카카오맵 길찾기 주소(출발·도착을 모두 지정). 이름에 쓸 수 없는 문자는 공백으로 바꾼다. */
+export function directionsUrl(from: Point, to: Point) {
+  const part = ({ name, lat, lng }: Point) =>
+    `${encodeURIComponent(name.replace(/[,/]/g, " ").trim())},${lat},${lng}`;
+  return `https://map.kakao.com/link/from/${part(from)}/to/${part(to)}`;
+}
+
 /** 두 좌표 사이 거리(미터). */
 export function distanceMeters(
   lat1: number,

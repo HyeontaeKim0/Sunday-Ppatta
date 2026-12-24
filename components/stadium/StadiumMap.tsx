@@ -28,6 +28,7 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
   const {
     key,
     mapEl,
+    origin,
     places,
     failed,
     touch,
@@ -174,6 +175,8 @@ export default function StadiumMap({ stadiumName }: { stadiumName: string }) {
           places={expanded ? current : current.slice(0, PREVIEW_COUNT)}
           selected={selected}
           showDistance={tab === "outside"}
+          origin={origin}
+          originName={stadiumName}
           listRef={listRef}
           onSelect={(id) => setSelected(selected === id ? "" : id)}
         />

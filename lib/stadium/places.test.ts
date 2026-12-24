@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  directionsUrl,
   distanceMeters,
   floorOf,
   floorOrder,
   floorsOf,
   stadiumSpot,
+  walkMinutes,
 } from "@/lib/stadium/places";
 import { STADIUM_SPOTS } from "@/lib/stadium/spots";
 
@@ -65,5 +67,29 @@ describe("distanceMeters", () => {
     const meters = distanceMeters(37.5, 127, 37.501, 127);
     expect(meters).toBeGreaterThan(105);
     expect(meters).toBeLessThan(117);
+  });
+});
+
+describe("walkMinutes", () => {
+  it("직선 거리를 1.3배 돌아가는 길로 보고 분당 67m로 계산한다", () => {
+    expect(walkMinutes(670)).toBe(13);
+    expect(walkMinutes(300)).toBe(6);
+  });
+
+  it("아주 가까워도 1분 미만으로 보여 주지 않는다", () => {
+    expect(walkMinutes(10)).toBe(1);
+  });
+});
+
+describe("directionsUrl", () => {
+  it("출발·도착을 이름과 좌표로 담고, 이름의 쉼표·슬래시는 공백으로 바꾼다", () => {
+    const url = directionsUrl(
+      { name: "서울/구장", lat: 37.5, lng: 127.07 },
+      { name: "치킨,맥주", lat: 37.51, lng: 127.08 },
+    );
+
+    expect(url).toBe(
+      `https://map.kakao.com/link/from/${encodeURIComponent("서울 구장")},37.5,127.07/to/${encodeURIComponent("치킨 맥주")},37.51,127.08`,
+    );
   });
 });

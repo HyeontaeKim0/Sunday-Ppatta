@@ -25,13 +25,34 @@ export type KakaoMaps = {
   ) => {
     setCenter: (point: LatLng) => void;
     setLevel: (level: number) => void;
-    setBounds: (b: unknown) => void;
+    setBounds: (
+      b: unknown,
+      top?: number,
+      right?: number,
+      bottom?: number,
+      left?: number,
+    ) => void;
+    getLevel: () => number;
     setDraggable: (draggable: boolean) => void;
     setZoomable: (zoomable: boolean) => void;
   };
   Marker: new (options: { map: unknown; position: LatLng; title?: string }) => {
     setMap: (map: unknown) => void;
   };
+  Polyline: new (options: {
+    map: unknown;
+    path: LatLng[];
+    strokeWeight?: number;
+    strokeColor?: string;
+    strokeOpacity?: number;
+    strokeStyle?: string;
+  }) => { setMap: (map: unknown) => void };
+  CustomOverlay: new (options: {
+    map: unknown;
+    position: LatLng;
+    content: string;
+    yAnchor?: number;
+  }) => { setMap: (map: unknown) => void };
   event: {
     addListener: (target: unknown, type: string, handler: () => void) => void;
   };
