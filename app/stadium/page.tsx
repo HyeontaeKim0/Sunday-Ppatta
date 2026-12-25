@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { ChevronRight } from "lucide-react";
 import { auth } from "@/auth";
 import {
   getStadiumByTeam,
@@ -14,6 +16,9 @@ export const metadata: Metadata = {
   description: "KBO 구장별 지도, 주변 맛집, 팬들이 남긴 구장 먹거리 후기.",
   alternates: { canonical: "/stadium" },
 };
+
+// 띠는 메인 색으로 그린다. SSG는 메인 빨강이 KIA와 겹쳐 서브 색(금색)을 쓴다.
+const SUB_STRIPE = new Set(["ssg"]);
 
 export default async function StadiumListPage() {
   const session = await auth();
@@ -32,30 +37,47 @@ export default async function StadiumListPage() {
         <ul className="flex flex-col gap-2">
           {stadiums.map((stadium) => {
             const teams = getStadiumTeams(stadium);
-            // 캘린더의 D-day 카드와 같은 두 줄 띠. 잠실은 두 팀의 색을 하나씩 쓴다.
-            const [first, second] =
-              teams.length > 1
-                ? [teams[0].color, teams[1].color]
-                : [teams[0].color, teams[0].color2];
+            // 잠실은 두 팀의 색을 하나씩 쓴다.
+            const [first, second] = teams.map((t) =>
+              SUB_STRIPE.has(t.code) ? t.color2 : t.color,
+            );
+            // 잠실처럼 두 팀이 쓰는 구장은 응원팀 색 그림을 보여 준다.
+            const art = teams.find((t) => t.code === team?.code) ?? teams[0];
 
             return (
               <li key={stadium.id}>
                 <Link
                   href={`/stadium/${stadium.id}`}
-                  style={{ backgroundImage: teamStripes(first, second) }}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-[#e5e5e5] bg-white py-4 pl-6 pr-4 hover:border-signature"
+                  style={{
+                    backgroundImage: teamStripes(first, second ?? first),
+                  }}
+                  className="flex items-center gap-3 rounded-xl border border-[#e5e5e5] bg-white py-3 pl-4 pr-3 hover:border-signature"
                 >
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="text-base font-bold">{stadium.name}</span>
-                    <span className="truncate text-xs text-[#737373]">
-                      {teams.map((t) => t.name).join(" · ")}
+                  <Image
+                    src={`/stadiums/${art.code}.png`}
+                    alt=""
+                    width={406}
+                    height={245}
+                    unoptimized
+                    className="h-12 w-20 shrink-0 object-contain"
+                  />
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="text-sm font-bold">{stadium.name}</span>
+                    <span className="flex items-center gap-2">
+                      <span className="truncate text-xs text-[#737373]">
+                        {teams.map((t) => t.name).join(" · ")}
+                      </span>
+                      {stadium.id === mine?.id && (
+                        <span className="shrink-0 text-[11px] font-bold text-signature">
+                          My Team
+                        </span>
+                      )}
                     </span>
                   </span>
-                  {stadium.id === mine?.id && (
-                    <span className="shrink-0 rounded-sm bg-signature px-2 py-0.5 text-[11px] font-bold text-white">
-                      내 팀 홈구장
-                    </span>
-                  )}
+                  <ChevronRight
+                    aria-hidden
+                    className="h-4 w-4 shrink-0 text-[#a3a3a3]"
+                  />
                 </Link>
               </li>
             );
