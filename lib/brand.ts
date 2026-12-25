@@ -4,4 +4,4 @@
  *  - 코드 밖: README 제목, 배포 주소(도메인), 앱 아이콘 이미지, 구글 로그인 동의 화면 앱 이름,
  *    검색 콘솔 등록. 자동 글 주제 중 "…에 바라는 점" 문구는 이 값을 쓴다.
  */
-export const SERVICE_NAME = "PPATTA";
+export const SERVICE_NAME = "출루출루";
