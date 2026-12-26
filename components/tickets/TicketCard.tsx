@@ -153,7 +153,7 @@ export default function TicketCard({
                   </div>
                 ))}
               </div>
-              <p className="mt-4 px-20 text-center text-[13px] text-[#525a66]">
+              <p className="mt-2.5 px-20 text-center text-[13px] text-[#525a66]">
                 {stadium}
               </p>
               <div className={`${styles.stamp} font-title text-2xl`}>

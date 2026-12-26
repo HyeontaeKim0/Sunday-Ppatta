@@ -90,6 +90,17 @@
 .back {
   transform: rotateY(180deg);
 }
+/*
+ * 모바일 사파리는 안쪽 요소까지 뒷면을 숨기지 못해 거울상이 잠깐 비친다.
+ * 카드가 90도를 지나는 시점(0.09초)에 안 보이는 면을 직접 숨긴다.
+ */
+.face {
+  transition: visibility 0s linear 0.09s;
+}
+.card:not(.flipped) .back,
+.flipped .front {
+  visibility: hidden;
+}
 
 /* 절취선 홈: 위아래 두 조각의 모서리를 둥글게 파낸다 */
 .body,
@@ -189,6 +200,7 @@
 .sky {
   position: absolute;
   inset: 0;
+  z-index: 2; /* 날씨는 구장 그림 앞에 */
   overflow: hidden;
   pointer-events: none;
 }
@@ -216,7 +228,8 @@
   width: 56px;
   height: 18px;
   border-radius: 20px;
-  background: rgb(255 255 255 / 0.55);
+  background: #fff;
+  opacity: 0.7; /* 덩어리째 반투명해야 겹친 자국이 안 생긴다 */
   animation: drift 7s ease-in-out infinite alternate;
 }
 .cloud::before {
