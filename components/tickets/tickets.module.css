@@ -54,9 +54,15 @@
 .wrap {
   margin-top: auto;
   flex-shrink: 0;
-  width: 280px;
-  height: 470px;
+  width: 300px;
+  height: 544px;
   perspective: 1200px;
+}
+/* 낮은 화면에서는 버튼까지 한눈에 들어오게 줄인다. */
+@media (max-height: 700px) {
+  .wrap {
+    zoom: 0.84;
+  }
 }
 .tilt {
   width: 100%;
@@ -110,7 +116,7 @@
   background: #fff;
 }
 .body {
-  height: 350px;
+  height: 424px;
   border-radius: 20px 20px 0 0;
   mask:
     radial-gradient(circle 13px at 0 100%, #0000 98%, #000) left / 51% 100%
@@ -138,8 +144,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 212px;
-  padding: 16px 10px 0;
+  height: 256px;
+  padding: 18px 20px 20px;
   text-align: center;
   color: #fff;
   background: var(--c);
@@ -151,10 +157,10 @@
 }
 .stamp {
   position: absolute;
-  right: 14px;
-  top: 291px;
-  width: 52px;
-  height: 52px;
+  right: 16px;
+  top: 344px;
+  width: 54px;
+  height: 54px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -206,18 +212,18 @@
 }
 .sun {
   position: absolute;
-  left: 18px;
-  top: 42px;
-  width: 30px;
-  height: 30px;
+  left: 32px;
+  top: 50px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: #ffd54a;
-  box-shadow: 0 0 0 6px rgb(255 213 74 / 0.3);
+  box-shadow: 0 0 0 4px rgb(255 213 74 / 0.3);
 }
 .sun::after {
   content: "";
   position: absolute;
-  inset: -14px;
+  inset: -10px;
   border-radius: 50%;
   background: repeating-conic-gradient(#ffd54a 0 8deg, transparent 8deg 45deg);
   mask: radial-gradient(circle, #0000 62%, #000 64%);
@@ -287,7 +293,7 @@
     transform: translate(0, 0) rotate(12deg);
   }
   to {
-    transform: translate(-46px, 235px) rotate(12deg);
+    transform: translate(-54px, 280px) rotate(12deg);
   }
 }
 @keyframes rise {
