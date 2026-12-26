@@ -64,6 +64,7 @@ model User {
   reportsMade   Report[]       @relation("ReportsMade")
   blocks        UserBlock[]    @relation("Blocker")
   blockedBy     UserBlock[]    @relation("Blocked")
+  tickets       Ticket[]
 }
 
 model Meeting {
@@ -229,4 +230,49 @@ model UserBlock {
 
   @@unique([blockerId, blockedId])
   @@index([blockedId])
+}
+
+/// API-Sports에서 받아 온 KBO 경기 결과. 일정은 코드의 JSON에 있고 점수만 여기서 채운다.
+model GameResult {
+  /// API-Sports의 경기 id
+  externalId Int      @id
+  /// YYYY-MM-DD (KST)
+  date       String
+  /// HH:MM (KST)
+  time       String
+  home       String
+  away       String
+  homeScore  Int?
+  awayScore  Int?
+  /// FT, AOT(종료) 또는 POST, CANC, ABD(취소)
+  status     String
+  updatedAt  DateTime @updatedAt
+
+  @@index([date])
+}
+
+/// 사용자가 만든 직관 티켓. 본인에게만 보인다.
+model Ticket {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// 일정의 경기 id
+  gameId    String
+  /// 만들 때의 응원팀. 승패는 이 팀 기준이다.
+  team      String
+  date      String
+  time      String?
+  home      String
+  away      String
+  /// 점수가 없던 경기는 사용자가 직접 넣는다. 공식 결과로 쓰지 않는다.
+  homeScore Int
+  awayScore Int
+  seat      String   @default("")
+  pitcher   String   @default("")
+  memo      String   @default("")
+  /// sun, cloud, rain
+  weather   String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, gameId])
 }

@@ -24,6 +24,8 @@ export type Game = {
   awayScore: number | null;
   /** 포스트시즌 경기만 있다. */
   series?: string;
+  /** 우천 등으로 취소된 경기 */
+  canceled?: boolean;
 };
 
 type Row = [string, string, TeamCode, TeamCode, number, number, string?];
@@ -67,9 +69,13 @@ export function getStartDate(team: TeamCode, today: string): string {
 }
 
 /** month는 1~12. */
-export function getGames(year: number, month: number): Game[] {
+export function getGames(
+  year: number,
+  month: number,
+  games: Game[] = GAMES,
+): Game[] {
   const prefix = `${year}-${String(month).padStart(2, "0")}-`;
-  return GAMES.filter((game) => game.date.startsWith(prefix));
+  return games.filter((game) => game.date.startsWith(prefix));
 }
 
 /** 해당 팀 기준의 승·무·패. 아직 치르지 않은 경기는 null. */

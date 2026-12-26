@@ -9,7 +9,6 @@ import SSOModal, { useOverlayState } from "@/components/auth/SSOModal";
 import HomeSwitch from "./HomeSwitch";
 import { isNavActive, navItems } from "./navItems";
 
-
 export default function NavBar() {
   const pathname = usePathname();
   const { data: session } = useSession();
@@ -23,10 +22,7 @@ export default function NavBar() {
           <div className="flex items-center gap-4 md:gap-6">
             {/* 모바일: 예전 로고 자리에 캘린더|순위 토글. 두 화면에서만 보인다. */}
             {(pathname === "/home" || pathname === "/standings") && (
-              <HomeSwitch
-                current={pathname}
-                className="w-32 md:hidden"
-              />
+              <HomeSwitch current={pathname} className="w-32 md:hidden" />
             )}
             {/* 모바일: 캘린더 외의 탭은 지금 위치를 왼쪽에 적는다. */}
             {currentTab && currentTab.href !== "/home" && (

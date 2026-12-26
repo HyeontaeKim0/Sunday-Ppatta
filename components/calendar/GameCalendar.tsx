@@ -2,16 +2,20 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { preload } from "react-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import TeamCharacter, { characterSrc } from "@/components/team/TeamCharacter";
 import { buildMonthWeeks } from "@/lib/games/calendar";
 import {
+  GAMES,
   getGames,
   getLastGameDate,
   getResult,
   getStartDate,
 } from "@/lib/games/games";
+import { mergeResults } from "@/lib/games/merge";
+import type { StoredResult } from "@/lib/games/results";
 import { getStadiumLabel } from "@/lib/utils/stadiums";
 import { findTeam, type TeamCode } from "@/lib/utils/teams";
 
@@ -20,10 +24,13 @@ const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
 export default function GameCalendar({
   teamCode,
   today,
+  results,
 }: {
   teamCode: TeamCode;
   /** KST 기준 YYYY-MM-DD. 서버에서 받아 하이드레이션 불일치를 막는다. */
   today: string;
+  /** DB에 저장해 둔 경기 결과 */
+  results: StoredResult[];
 }) {
   const mine = findTeam(teamCode)!;
   const start = getStartDate(teamCode, today);
@@ -31,7 +38,8 @@ export default function GameCalendar({
   const [month, setMonth] = useState(Number(start.slice(5, 7)));
   const [selected, setSelected] = useState(start);
 
-  const games = getGames(year, month).filter(
+  const allGames = mergeResults(GAMES, results);
+  const games = getGames(year, month, allGames).filter(
     (game) => game.home === teamCode || game.away === teamCode,
   );
   // 더블헤더는 하루에 두 경기다.
@@ -72,7 +80,7 @@ export default function GameCalendar({
     const nextYear = next.getUTCFullYear();
     const nextMonth = next.getUTCMonth() + 1;
     // 넘긴 달의 첫 경기를 바로 보여 준다.
-    const [firstDate] = getGames(nextYear, nextMonth)
+    const [firstDate] = getGames(nextYear, nextMonth, allGames)
       .filter((game) => game.home === teamCode || game.away === teamCode)
       .map((game) => game.date)
       .sort();
@@ -224,7 +232,7 @@ export default function GameCalendar({
                                 : "text-[#a3a3a3]"
                           }
                         >
-                          {result ?? "·"}
+                          {result ?? (g.canceled ? "취소" : "·")}
                         </span>
                       );
                     })}
@@ -299,7 +307,11 @@ export default function GameCalendar({
 
               <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                 {left}
-                {played ? (
+                {game.canceled ? (
+                  <p className="font-title text-2xl leading-none text-[#b0b8c1]">
+                    취소
+                  </p>
+                ) : played ? (
                   <p className="flex items-center gap-2 font-title text-3xl leading-none">
                     <span
                       className={
@@ -336,7 +348,17 @@ export default function GameCalendar({
                 {right}
               </div>
 
-              {!played && home.ticketUrl && (
+              {/* 지난 경기(또는 오늘)는 직관 티켓으로 남길 수 있다. */}
+              {!game.canceled && game.date <= today && (
+                <Link
+                  href={`/tickets?game=${encodeURIComponent(game.id)}`}
+                  className="mt-4 flex h-11 items-center justify-center rounded-xl border border-[#e1e4e9] text-sm font-bold"
+                >
+                  직관 티켓 만들기
+                </Link>
+              )}
+
+              {!played && !game.canceled && home.ticketUrl && (
                 <a
                   href={home.ticketUrl}
                   target="_blank"

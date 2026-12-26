@@ -1,6 +1,7 @@
 {
   "crons": [
     { "path": "/api/cron/daily-topic/noon", "schedule": "0 3 * * *" },
-    { "path": "/api/cron/daily-topic/evening", "schedule": "0 10 * * *" }
+    { "path": "/api/cron/daily-topic/evening", "schedule": "0 10 * * *" },
+    { "path": "/api/cron/game-results", "schedule": "0 15 * * *" }
   ]
 }

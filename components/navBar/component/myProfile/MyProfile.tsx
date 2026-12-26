@@ -17,7 +17,6 @@ import {
 import NotificationList from "@/components/navBar/component/myProfile/notificationList/NotificationList";
 import ProfileAvatar from "@/components/team/ProfileAvatar";
 
-
 export default function MyProfile({ session }: { session: Session }) {
   const router = useRouter();
   const drawerState = useOverlayState();

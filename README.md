@@ -89,7 +89,8 @@ npm run lint && npm run typecheck && npm test
 | `NEXT_PUBLIC_KAKAO_MAP_KEY` | 구장 지도(없으면 지도 영역이 숨습니다) |
 | `NEXT_PUBLIC_SITE_URL` | 링크 미리보기·사이트맵의 기준 주소 |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | 약관·방침에 표시할 문의 이메일 |
-| `CRON_SECRET` | 자동 글 작성 크론 인증 |
+| `CRON_SECRET` | 크론 인증(자동 글, 경기 결과) |
+| `API_SPORTS_KEY` | 경기 최종 점수(API-Sports) |
 
 ## 폴더 구조
 

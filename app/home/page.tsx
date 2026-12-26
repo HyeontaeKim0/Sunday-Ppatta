@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import HomeSwitch from "@/components/navBar/HomeSwitch";
 import GameCalendar from "@/components/calendar/GameCalendar";
 import TeamPicker from "@/components/team/TeamPicker";
+import { getStoredResults } from "@/lib/games/results";
 import { getTodayKST } from "@/lib/utils/kstDate";
 import { findTeam, TEAM_COOKIE } from "@/lib/utils/teams";
 
@@ -23,6 +24,8 @@ export default async function HomePage() {
     session?.user?.team ?? (await cookies()).get(TEAM_COOKIE)?.value,
   );
 
+  const results = team ? await getStoredResults() : [];
+
   return (
     <div className="flex flex-1 font-sans w-full">
       <div className="flex flex-col gap-3 w-full max-w-3xl mx-auto px-4 py-5 md:py-10 md:px-6">
@@ -40,7 +43,12 @@ export default async function HomePage() {
             {/* <p className="rounded-sm bg-[#f5f5f5] px-3 py-2 text-sm font-semibold">
               2027 일정은 8월 29일까지(팀당 135경기)만 발표됐어요. 나머지와 경기 시간은 발표되면 올릴게요.
             </p> */}
-            <GameCalendar key={team.code} teamCode={team.code} today={today} />
+            <GameCalendar
+              key={team.code}
+              teamCode={team.code}
+              today={today}
+              results={results}
+            />
           </>
         ) : (
           <>

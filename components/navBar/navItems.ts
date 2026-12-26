@@ -1,8 +1,9 @@
-import { CalendarDays, Clipboard, MapPin, UserPen } from "lucide-react";
+import { CalendarDays, Clipboard, MapPin, Ticket, UserPen } from "lucide-react";
 import {
   CalendarFilledIcon,
   ClipboardFilledIcon,
   MapPinFilledIcon,
+  TicketFilledIcon,
   UserPenFilledIcon,
 } from "./TabIcons";
 
@@ -21,6 +22,13 @@ export const navItems = [
     icon: Clipboard,
     filledIcon: ClipboardFilledIcon,
     requiresAuth: false,
+  },
+  {
+    href: "/tickets",
+    label: "티켓",
+    icon: Ticket,
+    filledIcon: TicketFilledIcon,
+    requiresAuth: true,
   },
   {
     href: "/stadium",

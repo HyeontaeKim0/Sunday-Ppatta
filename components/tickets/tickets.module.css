@@ -1,0 +1,316 @@
+/* 겹쳐 쌓인 티켓 */
+.slot {
+  height: 92px;
+  position: relative;
+}
+.slot:last-child {
+  height: 168px;
+}
+.mini {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 168px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 16px 20px;
+  text-align: left;
+  color: #fff;
+  background: var(--c);
+  box-shadow: 0 -6px 18px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+/* 터치 화면에는 올려두기가 없어서, 누르면 같은 움직임(.lifted)을 보여준 뒤 연다. */
+@media (hover: hover) {
+  .mini:hover {
+    transform: translateY(-12px) rotate(-1deg);
+  }
+}
+.mini.lifted {
+  transform: translateY(-12px) rotate(-1deg);
+}
+.miniArt {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 130px;
+}
+
+/* 펼친 티켓 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: auto;
+  padding: 20px 0;
+  background: rgb(17 19 24 / 0.97);
+}
+.wrap {
+  margin-top: auto;
+  flex-shrink: 0;
+  width: 280px;
+  height: 470px;
+  perspective: 1200px;
+}
+.tilt {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.tilt.dragging {
+  transition: none;
+}
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.4, 1);
+  cursor: pointer;
+  touch-action: none;
+}
+.flipped {
+  transform: rotateY(180deg);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.back {
+  transform: rotateY(180deg);
+}
+
+/* 절취선 홈: 위아래 두 조각의 모서리를 둥글게 파낸다 */
+.body,
+.stub {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+}
+.body {
+  height: 350px;
+  border-radius: 20px 20px 0 0;
+  mask:
+    radial-gradient(circle 13px at 0 100%, #0000 98%, #000) left / 51% 100%
+      no-repeat,
+    radial-gradient(circle 13px at 100% 100%, #0000 98%, #000) right / 51% 100%
+      no-repeat;
+}
+.stub {
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 22px;
+  border-radius: 0 0 20px 20px;
+  border-top: 2px dashed #d8dce2;
+  mask:
+    radial-gradient(circle 13px at 0 0, #0000 98%, #000) left / 51% 100%
+      no-repeat,
+    radial-gradient(circle 13px at 100% 0, #0000 98%, #000) right / 51% 100%
+      no-repeat;
+}
+.head {
+  position: relative;
+  height: 170px;
+  padding: 18px 22px 0;
+  text-align: center;
+  color: #fff;
+  background: var(--c);
+}
+.head > p,
+.head > img {
+  position: relative;
+  z-index: 1;
+}
+.stamp {
+  position: absolute;
+  right: 20px;
+  top: 276px;
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--c);
+  border-radius: 50%;
+  color: var(--c);
+  transform: rotate(-14deg);
+}
+.bars {
+  flex-shrink: 0;
+  width: 92px;
+  height: 44px;
+  background: repeating-linear-gradient(
+    90deg,
+    #111 0 2px,
+    #fff 2px 5px,
+    #111 5px 9px,
+    #fff 9px 11px
+  );
+}
+
+/* 손가락을 따라 움직이는 광택 */
+.shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 20px;
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  transition: opacity 0.3s;
+  background: radial-gradient(
+    circle at var(--x, 50%) var(--y, 50%),
+    #fff 0,
+    rgb(255 255 255 / 0.35) 28%,
+    transparent 60%
+  );
+}
+.dragging .shine {
+  opacity: 1;
+}
+
+/* 날씨 */
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sun {
+  position: absolute;
+  left: 18px;
+  top: 42px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffd54a;
+  box-shadow: 0 0 0 6px rgb(255 213 74 / 0.3);
+}
+.sun::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#ffd54a 0 8deg, transparent 8deg 45deg);
+  mask: radial-gradient(circle, #0000 62%, #000 64%);
+  animation: spin 9s linear infinite;
+}
+.cloud {
+  position: absolute;
+  width: 56px;
+  height: 18px;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.55);
+  animation: drift 7s ease-in-out infinite alternate;
+}
+.cloud::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: -11px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: inherit;
+}
+.drop {
+  position: absolute;
+  top: -20px;
+  width: 2px;
+  height: 14px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.75);
+  transform: rotate(12deg);
+  animation: fall 0.8s linear infinite;
+}
+
+/* 열기와 발권: 올라오기, 또는 찍혀 나오고 도장 찍고 덜컥 */
+.open .wrap {
+  animation: rise 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.print .wrap {
+  animation: print 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+.print .stamp {
+  animation: stamp 0.45s 0.95s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.print .tilt {
+  animation: shake 0.35s 1.25s;
+}
+.print .front .stub {
+  transform-origin: left top;
+  animation: nick 0.6s 1.65s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(46px);
+  }
+}
+@keyframes fall {
+  from {
+    transform: translate(0, 0) rotate(12deg);
+  }
+  to {
+    transform: translate(-38px, 195px) rotate(12deg);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(240px) scale(0.55) rotateX(45deg);
+  }
+}
+@keyframes print {
+  from {
+    transform: translateY(calc(-50vh - 60%));
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(3.4) rotate(12deg);
+  }
+}
+@keyframes shake {
+  25% {
+    transform: translate(-5px, 3px);
+  }
+  50% {
+    transform: translate(4px, -3px);
+  }
+  75% {
+    transform: translate(-2px, 2px);
+  }
+}
+@keyframes nick {
+  45% {
+    transform: rotate(5deg) translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .overlay *,
+  .mini {
+    animation: none !important;
+    transition: none !important;
+  }
+}
