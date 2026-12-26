@@ -127,7 +127,7 @@ export default function TicketCard({
                   width={406}
                   height={245}
                   unoptimized
-                  className="mx-auto mt-1.5 h-auto w-[205px]"
+                  className="mt-auto h-auto w-[260px]"
                 />
               </div>
               <div className="mt-5 flex items-center justify-center gap-4">

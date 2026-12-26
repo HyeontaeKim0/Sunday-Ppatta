@@ -124,8 +124,11 @@
 }
 .head {
   position: relative;
-  height: 170px;
-  padding: 18px 22px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 212px;
+  padding: 16px 10px 0;
   text-align: center;
   color: #fff;
   background: var(--c);
@@ -137,10 +140,10 @@
 }
 .stamp {
   position: absolute;
-  right: 20px;
-  top: 276px;
-  width: 58px;
-  height: 58px;
+  right: 14px;
+  top: 291px;
+  width: 52px;
+  height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -271,7 +274,7 @@
     transform: translate(0, 0) rotate(12deg);
   }
   to {
-    transform: translate(-38px, 195px) rotate(12deg);
+    transform: translate(-46px, 235px) rotate(12deg);
   }
 }
 @keyframes rise {
